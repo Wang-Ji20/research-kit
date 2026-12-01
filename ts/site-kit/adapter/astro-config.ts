@@ -12,6 +12,7 @@ import starlight from '@astrojs/starlight';
 import { dashboardsOf, workPaths } from '../shared/config.js';
 import { remarkDocLinks } from './remark-doc-links.js';
 import { remarkGlossary } from './remark-glossary.js';
+import { remarkTableFrame } from './remark-table-frame.js';
 import type { AstroInlineConfig, AstroIntegration } from 'astro';
 import type { Dashboard, SiteConfig } from '../shared/config.js';
 import type { DocsIndex, StarlightSidebarEntry } from './sync-docs.js';
@@ -57,7 +58,7 @@ export function astroConfigOf(config: SiteConfig): AstroInlineConfig {
 
   const contentDir = `${paths.content}/`;
   const linkPlugin = remarkDocLinks({ contentDir, files: index.files, byContent: index.byContent, rules: config.links });
-  const remarkPlugins = [linkPlugin];
+  const remarkPlugins = [linkPlugin, remarkTableFrame];
   if (config.glossary !== null) {
     // Runs after the link plugin, so the term links it adds are not resolved again.
     const glossaryOptions = { contentDir, byContent: index.byContent, glossaryPath: config.glossary, entries: index.glossary, termsByDoc: index.termsByDoc };

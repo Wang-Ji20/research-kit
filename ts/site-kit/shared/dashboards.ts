@@ -131,7 +131,7 @@ function resultTableHtml(table: ResultTable): string {
       rows.push(`<tr><td>${escapeHtml(row.label)}</td>${cells}</tr>`);
     }
   }
-  return `<div class="table-scroll"><table><thead><tr>${header}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+  return `<div class="kit-table"><table><thead><tr>${header}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
 
 /** The results dashboard: a column picker, one chart per column, and the full table. */

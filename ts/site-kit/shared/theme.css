@@ -206,7 +206,7 @@ h1#_top,
   min-width: 0;
 }
 
-:is(.sl-markdown-content, .kit-prose) > :is(table, pre, .expressive-code, p:has(> img)) {
+:is(.sl-markdown-content, .kit-prose) > :is(.kit-table, pre, .expressive-code, p:has(> img)) {
   grid-column: wide;
   justify-self: center;
   min-width: min(var(--kit-text-width), 100%);
@@ -329,15 +329,21 @@ h1#_top,
 }
 
 /* Tables: a framed panel that scrolls sideways instead of squeezing the text. */
-:is(.sl-markdown-content, .kit-prose) table {
-  display: block;
-  width: fit-content;
-  max-width: 100%;
+/*
+ * The frame is a wrapper (adapter/remark-table-frame.ts, fallback/build.ts): a table that is
+ * itself the scrolling box keeps its rows at their content's width, inside a wider frame.
+ */
+:is(.sl-markdown-content, .kit-prose) .kit-table {
   overflow-x: auto;
-  border-collapse: collapse;
   border: var(--kit-border);
   box-shadow: var(--kit-shadow);
   background: var(--kit-paper);
+}
+
+:is(.sl-markdown-content, .kit-prose) table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
   font-size: 0.9em;
   line-height: 1.5;
 }

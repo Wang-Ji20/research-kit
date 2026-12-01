@@ -37,9 +37,10 @@ type Glossary = { path: string; entries: GlossaryEntry[]; matcher: TermMatcher; 
 type Page = { title: string; body: string; nav: string; head: string; foot?: string; script?: string };
 
 /**
- * A Markdown renderer for one doc: links follow the core rules, headings get GitHub anchors, and
- * the glossary terms this doc uses first on the site link to their entry (as
- * adapter/remark-glossary.ts does). `glossary` is null when the site has none.
+ * A Markdown renderer for one doc: links follow the core rules, headings get GitHub anchors,
+ * tables sit in a frame (as adapter/remark-table-frame.ts does), and the glossary terms this doc
+ * uses first on the site link to their entry (as adapter/remark-glossary.ts does). `glossary` is
+ * null when the site has none.
  */
 function markedFor(config: SiteConfig, fromDoc: string, files: Set<string>, glossary: Glossary | null): Marked {
   const slug = createSlugger();
@@ -88,6 +89,12 @@ function markedFor(config: SiteConfig, fromDoc: string, files: Set<string>, glos
       const entry = glossary !== null && isGlossary ? entryForBold(glossary.entries, token.text) : undefined;
       const id = entry === undefined ? '' : ` id="${escapeHtml(entry.id)}"`;
       return `<strong${id}>${text}</strong>`;
+    },
+    table(token) {
+      // Marked's own table HTML, in the frame adapter/remark-table-frame.ts adds on Starlight.
+      const markedTable = Object.getPrototypeOf(this).table as (this: unknown, table: typeof token) => string;
+      const html = markedTable.call(this, token);
+      return `<div class="kit-table">${html}</div>\n`;
     },
   };
   return new Marked({ gfm: true, renderer });
