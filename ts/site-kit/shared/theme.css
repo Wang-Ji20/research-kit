@@ -26,7 +26,12 @@
   --kit-shadow: 4px 4px 0 var(--kit-ink);
   --kit-shadow-small: 2px 2px 0 var(--kit-ink);
   --kit-shadow-large: 6px 6px 0 var(--kit-ink);
-  --kit-font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans CJK SC', Helvetica, Arial, sans-serif;
+  /*
+   * Latin fonts come before the Chinese one, and there is no system-ui: on a desktop whose
+   * interface font is Chinese, system-ui picks it, and a Chinese font draws quotes and
+   * apostrophes (’ “ ”) full width. Chinese characters still fall through to the Chinese font.
+   */
+  --kit-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', Helvetica, Arial, 'Noto Sans CJK SC', sans-serif;
   /* The text column, and how far wide tables, code and pictures may grow past it on each side. */
   --kit-text-width: 48rem;
   --kit-wide-extra: 12rem;

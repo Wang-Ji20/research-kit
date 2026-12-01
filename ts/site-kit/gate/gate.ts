@@ -50,7 +50,7 @@ function loginPage(next: string, message: string, status: number): Response {
   const note = message === '' ? '' : `<p role="alert">${escapeHtml(message)}</p>`;
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Sign in</title>
-<style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:90vh}
+<style>body{font-family:-apple-system,'Segoe UI',Roboto,'Noto Sans',Arial,sans-serif;display:grid;place-items:center;min-height:90vh}
 form{display:grid;gap:.75rem;width:min(22rem,90vw)}input,button{font:inherit;padding:.5rem}
 [role=alert]{color:#d03b3b}</style></head><body>
 <form method="post" action="${LOGIN}"><h1>Sign in</h1>${note}
