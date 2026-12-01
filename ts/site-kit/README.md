@@ -20,7 +20,7 @@ You need Node 22.18 or newer. The examples use pnpm 12 or newer; npm works the s
 1. Install a release of the kit. Each [GitHub release](https://github.com/Wang-Ji20/research-kit/releases) named `site-kit-v<version>` holds the compiled package as a `.tgz` file:
 
    ```bash
-   pnpm add -D https://github.com/Wang-Ji20/research-kit/releases/download/site-kit-v0.2.0/site-kit-0.2.0.tgz
+   pnpm add -D https://github.com/Wang-Ji20/research-kit/releases/download/site-kit-v0.2.1/site-kit-0.2.1.tgz
    ```
 
    To update, install the newer release's file the same way.

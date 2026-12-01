@@ -18,7 +18,7 @@ You need Node 22.18 or newer and pnpm 12 or newer, installed however you like; `
 To give a project its own docs site, install site-kit in that project and follow [its README](ts/site-kit/README.md#use-it-in-a-project):
 
 ```bash
-pnpm add -D https://github.com/Wang-Ji20/research-kit/releases/download/site-kit-v0.2.0/site-kit-0.2.0.tgz
+pnpm add -D https://github.com/Wang-Ji20/research-kit/releases/download/site-kit-v0.2.1/site-kit-0.2.1.tgz
 pnpm exec site-kit check
 ```
 
