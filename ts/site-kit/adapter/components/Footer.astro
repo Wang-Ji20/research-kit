@@ -1,0 +1,18 @@
+---
+/**
+ * Wraps Starlight's Footer: the docs that link to this page come first, as in the fallback.
+ */
+import Default from '@astrojs/starlight/components/Footer.astro';
+import index from 'site-kit:generated/docs-index.json';
+import { docRoute } from '../../core/links.js';
+import { linkedFromHtml } from '../../shared/chrome.js';
+
+const { entry } = Astro.locals.starlightRoute;
+const route = entry.id === 'index' ? '' : entry.id;
+const path = index.files.find((file) => docRoute(file) === route) ?? '';
+const fromPaths = index.backlinks[path] ?? [];
+const html = linkedFromHtml(fromPaths, index.titles);
+---
+
+<Fragment set:html={html} />
+<Default {...Astro.props} />

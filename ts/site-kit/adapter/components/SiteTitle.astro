@@ -1,0 +1,9 @@
+---
+/** Replaces Starlight's SiteTitle with the kit's: the logo and subtitle the site config names. */
+import config from 'site-kit:generated/site-config.json';
+import { siteTitleHtml } from '../../shared/chrome.js';
+
+const html = siteTitleHtml(config);
+---
+
+<Fragment set:html={html} />

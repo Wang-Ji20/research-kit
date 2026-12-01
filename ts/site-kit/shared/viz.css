@@ -1,0 +1,262 @@
+/*
+ * The dashboards, for both builds, in the site's look (shared/theme.css): framed white panels
+ * with hard shadows, square status markers, monospace labels. Series colours are the dataviz reference palette; they mark identity
+ * only, and every value is also in a table.
+ */
+.viz-root {
+  --surface-1: var(--kit-paper);
+  --text-primary: var(--kit-ink);
+  --text-secondary: var(--kit-muted);
+  --gridline: #e1e0d9;
+  --axis: var(--kit-ink);
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --series-4: #eda100;
+  --status-done: #6ee7b7;
+  --status-partial: #fcd34d;
+  --status-open: var(--kit-paper);
+}
+
+/* Panels: the frame of every tile and chart. */
+.viz-root :is(.tile, .chart) {
+  margin: 0;
+  background: var(--surface-1);
+  border: var(--kit-border-heavy);
+  box-shadow: var(--kit-shadow-large);
+}
+
+.viz-root .tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1.25rem;
+  margin: 1rem 0 1.5rem;
+}
+.viz-root .tile { padding: 0.75rem 1rem; }
+.viz-root .tile-label {
+  font-family: var(--kit-font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+.viz-root .tile-value {
+  font-size: 2.4rem;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Status: a square marker in the status fill, always with its name. */
+.viz-root .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  font-family: var(--kit-font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+.viz-root .status-dot {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: none;
+  border: var(--kit-border);
+}
+.viz-root .status-done .status-dot { background: var(--status-done); }
+.viz-root .status-partial .status-dot { background: var(--status-partial); }
+.viz-root :is(.status-open, .status-todo) .status-dot { background: var(--status-open); border-style: dashed; }
+
+/* The progress dashboard: the module map, drawn by core/modulemap.ts. */
+.viz-root .module-map {
+  margin: 1rem 0 0;
+  padding: 1rem;
+  background: var(--surface-1);
+  border: var(--kit-border-heavy);
+  box-shadow: var(--kit-shadow-large);
+}
+.viz-root .module-map .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+.viz-root .module-map .legend li { margin: 0; }
+.viz-root .module-map figcaption {
+  margin-top: 0.5rem;
+  font-family: var(--kit-font-mono);
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+.module-map svg { width: 100%; height: auto; display: block; border: 0; box-shadow: none; }
+.module-map .edge { fill: none; stroke: var(--kit-ink); stroke-width: 2; }
+.module-map marker path { fill: var(--kit-ink); }
+.module-map .shadow { fill: var(--kit-ink); }
+.module-map .box { stroke: var(--kit-ink); stroke-width: 2.5; fill: var(--status-open); }
+.module-map .box.status-done { fill: var(--status-done); }
+.module-map .box.status-partial { fill: var(--status-partial); }
+.module-map .partial-bar { fill: var(--kit-ink); }
+.module-map a.node { text-decoration: none; }
+.module-map a.node:hover { background: none; }
+.module-map a.node:hover .box { filter: brightness(0.92); }
+.module-map .name { font-size: 15px; font-weight: 800; fill: var(--kit-ink); }
+.module-map .note { font-size: 11.5px; font-family: var(--kit-font-mono); fill: #262626; }
+
+/* The ticket board: one column per status, a card per ticket; shared/board-ui.js filters it. */
+.viz-root .owner-filter {
+  display: inline-flex;
+  flex-wrap: wrap;
+  margin: 0.5rem 0 1rem;
+  background: var(--kit-paper);
+  border: var(--kit-border);
+  box-shadow: var(--kit-shadow-small);
+}
+.viz-root .owner-filter[hidden] { display: none; }
+.viz-root .owner-filter button {
+  margin: 0;
+  padding: 0.25rem 0.65rem;
+  border: 0;
+  background: none;
+  color: var(--kit-ink);
+  font-family: var(--kit-font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.viz-root .owner-filter button:hover { background: var(--kit-accent-soft); }
+.viz-root .owner-filter button[aria-pressed='true'] { background: var(--kit-ink); color: var(--kit-paper); }
+.viz-root .board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+  margin-top: 1rem;
+}
+.viz-root .column { margin: 0; background: var(--kit-sidebar); border: var(--kit-border-heavy); }
+.viz-root .column-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0.75rem;
+  border-bottom: var(--kit-border-heavy);
+  background: var(--status-open);
+}
+.viz-root .column-partial .column-head { background: var(--status-partial); }
+.viz-root .column-done .column-head { background: var(--status-done); }
+.viz-root .column-head h3 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+.viz-root .count {
+  padding: 0 0.35rem;
+  border: var(--kit-border);
+  background: var(--kit-paper);
+  font-family: var(--kit-font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.viz-root .column ul { margin: 0; padding: 0.75rem; list-style: none; }
+.viz-root .ticket {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  background: var(--kit-paper);
+  border: var(--kit-border);
+  box-shadow: 3px 3px 0 var(--kit-ink);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  transition: opacity 0.1s;
+}
+.viz-root .ticket + .ticket { margin-top: 0.75rem; }
+.viz-root .ticket[hidden] { display: none; }
+.viz-root .ticket.related { outline: 3px solid var(--kit-accent); }
+.viz-root .ticket.dim { opacity: 0.4; }
+.viz-root .card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 0.35rem; }
+.viz-root .ticket-id {
+  padding: 0 0.35rem;
+  background: var(--kit-ink);
+  color: var(--kit-paper);
+  font-family: var(--kit-font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.viz-root .ticket-group,
+.viz-root .tag {
+  font-family: var(--kit-font-mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.viz-root .ticket-group { color: var(--text-secondary); }
+.viz-root .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+.viz-root .tag { padding: 0 0.3rem; border: 1px solid var(--kit-ink); font-weight: 700; }
+.viz-root .tag.owner { background: #dbeafe; }
+.viz-root .tag.needs { border-style: dashed; color: var(--text-secondary); }
+
+/* The results dashboard. */
+.viz-root .picker {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-family: var(--kit-font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.viz-root .picker select {
+  font: inherit;
+  color: var(--kit-ink);
+  background: var(--kit-paper);
+  border: var(--kit-border);
+  box-shadow: var(--kit-shadow-small);
+  padding: 0.25rem 0.5rem;
+}
+.viz-root .chart { margin-top: 1rem; padding: 0.75rem 0.75rem 0.25rem; }
+.viz-root .caption { color: var(--text-secondary); font-size: 0.875rem; }
+.viz-root .number { text-align: right; font-variant-numeric: tabular-nums; }
+.viz-root .nowrap { white-space: nowrap; }
+.viz-root .group-row th {
+  background: var(--kit-code-bg);
+  color: var(--kit-ink);
+  font-style: italic;
+  text-transform: none;
+  font-family: var(--kit-font);
+  font-size: 0.85em;
+}
+
+/* Classes of the SVG that core/chart.ts draws. */
+.chart svg { width: 100%; height: auto; display: block; font-size: 12px; border: 0; box-shadow: none; }
+.chart .grid { stroke: var(--gridline); stroke-width: 1; }
+.chart .axis { stroke: var(--axis); stroke-width: 2; }
+.chart .tick { fill: var(--text-secondary); font-family: var(--kit-font-mono); font-variant-numeric: tabular-nums; }
+.chart .group-label { fill: var(--text-primary); font-weight: 900; }
+.chart .row-label { fill: var(--text-primary); }
+.chart .reference { stroke: var(--kit-ink); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.chart .reference-label { fill: var(--text-secondary); font-family: var(--kit-font-mono); font-size: 11px; }
+.chart .hit { fill: transparent; }
+.chart .row:hover .hit { fill: var(--kit-accent-soft); fill-opacity: 0.6; }
+
+#chart-tooltip {
+  position: fixed;
+  z-index: 10;
+  pointer-events: none;
+  padding: 0.3rem 0.55rem;
+  border: var(--kit-border);
+  background: var(--kit-paper);
+  color: var(--kit-ink);
+  font-family: var(--kit-font-mono);
+  font-size: 0.8rem;
+  box-shadow: var(--kit-shadow-small);
+}

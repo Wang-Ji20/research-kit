@@ -1,0 +1,20 @@
+---
+/** The progress dashboard inside a Starlight page. The HTML comes from shared/dashboards.ts. */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { parse } from 'smol-toml';
+import config from 'site-kit:generated/site-config.json';
+import index from 'site-kit:generated/docs-index.json';
+import { progressHtml } from '../../shared/dashboards.js';
+import '../../shared/viz.css';
+
+const files = new Set(index.files);
+const page = progressHtml(config, config.progress, files, parse);
+---
+
+<StarlightPage frontmatter={{ title: 'Progress' }} headings={page.headings}>
+  <Fragment set:html={page.html} />
+</StarlightPage>
+
+<script>
+  import '../../shared/board-ui.js';
+</script>

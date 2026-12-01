@@ -1,0 +1,6 @@
+packages:
+  - '.'
+# Packages allowed to run install scripts: both download a platform binary.
+allowBuilds:
+  esbuild: true
+  workerd: true

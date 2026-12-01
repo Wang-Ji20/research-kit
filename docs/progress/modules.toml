@@ -1,0 +1,80 @@
+# The parts of research-kit and their status. site-kit's progress dashboard reads this file.
+# `status` is a key of [statuses]; `doc` is the design or README that owns the part,
+# relative to docs/. `row` and `col` place the part on a 4-column grid, `span` is how many
+# columns it covers. `feeds` names the parts that use this part; the map draws an arrow to each.
+
+title = "research-kit parts"
+description = "Each part and how far it is built."
+
+[statuses]
+done = "done"
+partial = "partly done"
+todo = "to build"
+
+[[module]]
+id = "site-core"
+name = "site-kit core"
+note = "links, parsing, chart"
+status = "done"
+row = 0
+col = 0
+span = 2
+feeds = ["site-starlight", "site-fallback"]
+doc = "design/site-kit.md#rules"
+
+[[module]]
+id = "site-starlight"
+name = "Starlight build"
+note = "docs and dashboards"
+status = "done"
+row = 1
+col = 0
+feeds = ["site-gate"]
+doc = "design/site-kit.md"
+
+[[module]]
+id = "site-fallback"
+name = "Fallback build"
+note = "Node only, parity check"
+status = "done"
+row = 1
+col = 1
+feeds = ["site-gate"]
+doc = "design/site-kit.md"
+
+[[module]]
+id = "site-gate"
+name = "Gate"
+note = "Worker and Node server"
+status = "partial"
+row = 2
+col = 0
+span = 2
+doc = "design/site-kit.md"
+
+[[module]]
+id = "labkit"
+name = "labkit"
+note = "Python pipeline utilities"
+status = "todo"
+row = 0
+col = 2
+feeds = ["template"]
+
+[[module]]
+id = "docskit"
+name = "docskit"
+note = "docs tooling"
+status = "todo"
+row = 0
+col = 3
+feeds = ["template"]
+
+[[module]]
+id = "template"
+name = "Project template"
+note = "copier"
+status = "todo"
+row = 1
+col = 2
+span = 2

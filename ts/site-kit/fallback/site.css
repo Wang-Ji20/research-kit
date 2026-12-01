@@ -1,0 +1,80 @@
+/*
+ * The fallback's page layout, in the site's look (shared/theme.css): a white header bar with a
+ * heavy rule, a cream sidebar, and one reading column. Doc text is styled by theme.css.
+ */
+body {
+  margin: 0;
+  background: var(--kit-page);
+  color: var(--kit-text);
+  font-family: var(--kit-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--kit-paper);
+  border-bottom: var(--kit-border-heavy);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.06);
+  padding: 0.75rem 1.5rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  min-height: calc(100vh - 3.3rem);
+  /* The sidebar's colour and rule run the full height, though the sidebar is only screen-tall. */
+  background: linear-gradient(to right, var(--kit-sidebar) calc(17rem - 3px), var(--kit-ink) calc(17rem - 3px) 17rem, transparent 17rem);
+}
+
+.sidebar {
+  /* Clear of the 3px rule the layout draws, so the sidebar's scrollbar does not cover it. */
+  margin-right: 3px;
+  padding: 1rem;
+  font-size: 0.9rem;
+  position: sticky;
+  top: 3.3rem;
+  max-height: calc(100vh - 3.3rem);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+.sidebar ul { list-style: none; margin: 0; padding-left: 0.5rem; }
+.sidebar > ul { padding-left: 0; }
+.sidebar :is(details, li:has(> .group)) > ul { margin-left: 0.5rem; padding-left: 0.5rem; border-left: var(--kit-border); }
+.sidebar li { margin: 0.15rem 0; }
+.sidebar a { display: block; padding: 0.15rem 0.5rem; color: var(--kit-text); text-decoration: none; }
+.sidebar a:hover { background: var(--kit-accent-soft); color: var(--kit-ink); }
+.sidebar a[aria-current='page'] {
+  background: var(--kit-accent);
+  color: var(--kit-ink);
+  font-weight: 700;
+  outline: var(--kit-border);
+  outline-offset: -2px;
+}
+.sidebar :is(summary, .group) {
+  cursor: pointer;
+  margin-top: 0.75rem;
+  font-family: var(--kit-font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--kit-muted);
+}
+
+/* The doc is centred in the main column; everything else keeps the text's width (theme.css). */
+main { padding: 1.5rem 2.5rem 3rem; min-width: 0; }
+main > :not(.kit-prose) { max-width: var(--kit-text-width); margin-inline: auto; }
+.kit-title { margin-bottom: 1.5rem; }
+/* A heading opened from a link stops below the sticky header. Starlight does this itself, with
+   scroll-padding; a margin here as well would push the heading below the band its "On this
+   page" reads, and mark the section before. */
+.kit-prose :is(h2, h3, h4) { scroll-margin-top: 4.5rem; }
+.kit-prose > * + * { margin-top: 1em; }
+
+@media (max-width: 48rem) {
+  .layout { display: block; background: none; }
+  .sidebar { position: static; max-height: none; background: var(--kit-sidebar); border-bottom: var(--kit-border-heavy); }
+  main { padding: 1rem; }
+}

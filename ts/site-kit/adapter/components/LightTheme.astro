@@ -1,0 +1,10 @@
+---
+/**
+ * Replaces Starlight's ThemeProvider: the site has one look, light.
+ * Starlight's own provider would pick dark from the reader's system setting.
+ */
+---
+
+<script is:inline>
+  document.documentElement.dataset.theme = 'light';
+</script>

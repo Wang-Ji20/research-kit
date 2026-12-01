@@ -1,0 +1,50 @@
+{
+  "name": "site-kit",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "site-kit": "lib/cli.js"
+  },
+  "files": [
+    "lib/",
+    "!lib/**/*.test.*"
+  ],
+  "scripts": {
+    "compile": "node tools/build.ts",
+    "test": "pnpm run compile && node --test lib/core/core.test.js lib/gate/gate.test.js",
+    "check": "pnpm run compile && node lib/cli.js check",
+    "build": "pnpm run compile && node lib/cli.js build",
+    "build:plain": "pnpm run compile && node lib/cli.js build-plain",
+    "dev": "pnpm run compile && node lib/cli.js dev",
+    "preview": "pnpm run compile && node lib/cli.js preview",
+    "serve": "node lib/cli.js serve"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/starlight": "^0.43.2",
+    "astro": "^7.4.13",
+    "smol-toml": "^1.9.1",
+    "unist-util-visit": "^5.2.0"
+  },
+  "peerDependencies": {
+    "wrangler": "^4.169.1"
+  },
+  "peerDependenciesMeta": {
+    "wrangler": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^26.6.11",
+    "@types/unist": "^3.0.3",
+    "marked": "18.3.0",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.169.1"
+  },
+  "engines": {
+    "node": ">=22.18",
+    "pnpm": ">=12"
+  }
+}

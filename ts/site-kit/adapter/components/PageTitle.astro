@@ -1,0 +1,22 @@
+---
+/**
+ * Replaces Starlight's PageTitle: breadcrumbs and the last commit date above the title, as in the
+ * fallback. A page that is not a doc (a dashboard) gets the breadcrumbs only.
+ */
+import index from 'site-kit:generated/docs-index.json';
+import { docRoute } from '../../core/links.js';
+import { breadcrumbsOf } from '../../core/sidebar.js';
+import { pageHeadHtml } from '../../shared/chrome.js';
+
+const { entry } = Astro.locals.starlightRoute;
+const route = entry.id === 'index' ? '' : entry.id;
+const path = index.files.find((file) => docRoute(file) === route) ?? route;
+const crumbs = breadcrumbsOf(index.sidebar, path);
+const date = index.dates[path] ?? '';
+const head = pageHeadHtml(crumbs, entry.data.title, date);
+---
+
+<div class="kit-page-head">
+  <Fragment set:html={head} />
+  <h1 id="_top">{entry.data.title}</h1>
+</div>

@@ -1,0 +1,260 @@
+/*
+ * Starlight in the site's look (shared/theme.css): its own variables mapped onto our tokens,
+ * and its header, sidebar, search and page footer restyled. Starlight puts its CSS in cascade
+ * layers, so these plain rules win without !important.
+ */
+
+:root,
+:root[data-theme='light'] {
+  --sl-font: var(--kit-font);
+  --sl-font-mono: var(--kit-font-mono);
+  --sl-color-bg: var(--kit-page);
+  --sl-color-bg-nav: var(--kit-paper);
+  --sl-color-bg-sidebar: var(--kit-sidebar);
+  --sl-color-bg-inline-code: var(--kit-code-bg);
+  --sl-color-text: var(--kit-text);
+  --sl-color-white: var(--kit-ink);
+  --sl-color-black: var(--kit-paper);
+  --sl-color-accent-low: var(--kit-accent-soft);
+  --sl-color-accent: var(--kit-link);
+  --sl-color-accent-high: var(--kit-ink);
+  --sl-color-text-accent: var(--kit-link);
+  /* Thin rules are light grey; black rules are always the heavy ones set below. */
+  --sl-color-hairline: var(--kit-rule);
+  --sl-color-hairline-light: var(--kit-rule);
+  --sl-color-hairline-shade: var(--kit-rule);
+  --sl-content-width: var(--kit-text-width);
+  --kit-toc-width: 15rem;
+}
+
+/*
+ * Wide screens: "On this page" is a narrow column at the right edge, and the doc is centred in
+ * the rest. The doc's panel is wider than the text, so wide tables, code and pictures can grow
+ * past the text (shared/theme.css); the title and footer keep the text's width.
+ */
+@media (min-width: 72rem) {
+  .right-sidebar-container {
+    width: var(--kit-toc-width);
+  }
+
+  /* The panel inside is fixed to the screen, so its width is set here, not by the column. */
+  .right-sidebar-panel .sl-container {
+    width: calc(var(--kit-toc-width) - 2 * var(--sl-sidebar-pad-x));
+    max-width: none;
+  }
+
+  [data-has-sidebar][data-has-toc] .main-pane {
+    width: calc(100% - var(--kit-toc-width));
+    --sl-content-margin-inline: auto;
+  }
+}
+
+.content-panel + .content-panel .sl-container {
+  max-width: calc(var(--kit-text-width) + 2 * var(--kit-wide-extra));
+}
+
+.content-panel + .content-panel .sl-container > :not(.sl-markdown-content) {
+  max-width: var(--kit-text-width);
+  margin-inline: auto;
+}
+
+body {
+  background: var(--kit-page);
+}
+
+/* Header: white bar with a heavy black rule. */
+.page > .header {
+  background: var(--kit-paper);
+  border-bottom: var(--kit-border-heavy);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.06);
+}
+
+/* Search: a small framed button with a hard shadow at the right end of the header. */
+.page > .header .header > :nth-child(2) {
+  justify-content: flex-end;
+}
+
+site-search button[data-open-modal] {
+  max-width: 13rem;
+  background: var(--kit-paper);
+  border: var(--kit-border);
+  border-radius: 0;
+  box-shadow: var(--kit-shadow-small);
+  color: var(--kit-ink);
+}
+
+site-search button[data-open-modal]:hover {
+  background: var(--kit-accent-soft);
+}
+
+site-search dialog {
+  border: var(--kit-border-heavy);
+  border-radius: 0;
+  box-shadow: var(--kit-shadow-large);
+}
+
+/* Sidebar: cream column ruled off from the page. */
+.sidebar-pane {
+  border-inline-end: var(--kit-border-heavy);
+}
+
+.sidebar-content .group-label .large {
+  font-family: var(--kit-font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--kit-muted);
+}
+
+.sidebar-content a {
+  border-radius: 0;
+  color: var(--kit-text);
+}
+
+.sidebar-content a:hover {
+  background: var(--kit-accent-soft);
+  color: var(--kit-ink);
+}
+
+/* The current page: a yellow block in a black frame. No shadow: it would touch the sidebar rule. */
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover {
+  background: var(--kit-accent);
+  color: var(--kit-ink);
+  font-weight: 700;
+  outline: var(--kit-border);
+  outline-offset: -2px;
+}
+
+/* On this page: mono labels; the current section is marked in yellow. */
+starlight-toc h2,
+mobile-starlight-toc .toggle {
+  font-family: var(--kit-font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--kit-muted);
+}
+
+starlight-toc a[aria-current='true'] {
+  color: var(--kit-ink);
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--kit-accent);
+}
+
+/* Previous / Next and the last-updated line. */
+.pagination-links a {
+  background: var(--kit-paper);
+  border: var(--kit-border);
+  border-radius: 0;
+  box-shadow: var(--kit-shadow);
+  color: var(--kit-ink);
+}
+
+.pagination-links a:hover {
+  background: var(--kit-accent);
+  border-color: var(--kit-ink);
+}
+
+/* "Previous" and "Next" as small monospace labels over the doc's title. */
+.pagination-links a {
+  font-family: var(--kit-font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--kit-muted);
+}
+
+.pagination-links .link-title {
+  font-family: var(--kit-font);
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: none;
+  color: var(--kit-ink);
+}
+
+footer .meta {
+  font-family: var(--kit-font-mono);
+  font-size: 0.75rem;
+  color: var(--kit-muted);
+}
+
+/* The title sits in its own panel above the doc; no rule between the two. */
+.content-panel + .content-panel {
+  border-top: 0;
+}
+
+/* Heading anchors: a small monospace "#" after the heading, shown on hover,
+   in place of Starlight's link icon. Starlight's own rule hides it until hover. */
+.sl-markdown-content .sl-heading-wrapper > :first-child:not([hidden]) {
+  padding-inline-end: 0;
+}
+
+.sl-markdown-content .sl-anchor-link {
+  margin-inline-start: 0.4em;
+  font-size: 0.75em;
+  text-decoration: none;
+}
+
+.sl-markdown-content .sl-anchor-link:hover {
+  background: none;
+}
+
+.sl-markdown-content .sl-anchor-icon > svg {
+  display: none;
+}
+
+.sl-markdown-content .sl-anchor-icon::before {
+  content: '#';
+  font-family: var(--kit-font-mono);
+  font-weight: 700;
+  color: var(--kit-link);
+}
+
+/* Starlight sets each heading inline inside a wrapper (for its anchor link), so a level-2
+   heading's full-width rule goes on the wrapper, as in the fallback. */
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
+  /* The wrapper's font is the heading's size, so the same gap is a smaller number of ems. */
+  margin-top: 1.5em;
+  padding-bottom: 0.25em;
+  border-bottom: var(--kit-border-heavy);
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2 > h2 {
+  margin-top: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+/* Sidebar groups: the caret before the label, the pages ruled off by a black line, and every
+   link at one size, as in the fallback. */
+.sidebar-content summary {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  padding-inline-start: 0;
+}
+
+.sidebar-content ul ul li {
+  border-inline-start: var(--kit-border);
+}
+
+.sidebar-content a,
+.sidebar-content a .large,
+.sidebar-content a.large {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.sidebar-content a[aria-current='page'] .large,
+.sidebar-content a.large[aria-current='page'],
+.sidebar-content a[aria-current='page'] {
+  font-weight: 700;
+}
+
+/* The divider Starlight draws after the (absent) social icons. */
+.page > .header .social-icons::after {
+  display: none;
+}

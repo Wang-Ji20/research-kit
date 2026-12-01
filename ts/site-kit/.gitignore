@@ -1,0 +1,5 @@
+node_modules/
+# Everything site-kit writes for a site: the Starlight project, both builds, the wrangler config.
+.site-kit/
+.wrangler/
+lib/

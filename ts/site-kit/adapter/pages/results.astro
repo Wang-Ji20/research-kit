@@ -1,0 +1,17 @@
+---
+/** The results dashboard inside a Starlight page. The HTML comes from shared/dashboards.ts. */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import config from 'site-kit:generated/site-config.json';
+import { resultsHtml } from '../../shared/dashboards.js';
+import '../../shared/viz.css';
+
+const page = resultsHtml(config.results);
+---
+
+<StarlightPage frontmatter={{ title: 'Results' }} headings={page.headings}>
+  <Fragment set:html={page.html} />
+</StarlightPage>
+
+<script>
+  import '../../shared/chart-ui.js';
+</script>
