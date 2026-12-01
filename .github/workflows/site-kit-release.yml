@@ -34,4 +34,7 @@ jobs:
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" site-kit-*.tgz --title "$GITHUB_REF_NAME" --notes "Install: pnpm add -D https://github.com/${{ github.repository }}/releases/download/$GITHUB_REF_NAME/$(ls site-kit-*.tgz)"
+        run: |
+          tarball=$(ls site-kit-*.tgz)
+          notes="Install: pnpm add -D https://github.com/${{ github.repository }}/releases/download/$GITHUB_REF_NAME/$tarball"
+          gh release create "$GITHUB_REF_NAME" "$tarball" --title "$GITHUB_REF_NAME" --notes "$notes"
