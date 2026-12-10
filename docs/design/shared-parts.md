@@ -1,6 +1,6 @@
 # Shared parts: gate, serve, filestore and hf-proxy
 
-*Status: Decided, 2026-12-10. Built: `ts/gate/`, `ts/serve/`, `ts/filestore/`, site-kit's `gate` field and the one package. Planned: `hf-proxy`. Extends [`site-kit.md`](site-kit.md).*
+*Status: Decided, 2026-12-10. Built: `ts/gate/`, `ts/serve/`, `ts/filestore/`, `ts/hf-proxy/`, site-kit's `gate` field and the one package. Extends [`site-kit.md`](site-kit.md).*
 
 research-kit becomes the one place for parts that the project lead's sites share, research or not. It gains four parts under `ts/`, next to site-kit: **gate** (the login), **serve** (runs a site on plain Node), **filestore** (named text files with versions) and **hf-proxy** (a private Hugging Face repository, read through the server). site-kit can now build a site without the gate.
 
@@ -179,7 +179,7 @@ Each step has one new user, so an interface is changed while it has only one use
 | 3 ☑ | `filestore` from topdo; the dashboard reads through it | topdo's worker tests pass against `fileRoutes()` |
 | 4 ☑ | aidwalk's `auth.ts` replaced by `gate` | aidwalk's page signs in, and its API answers `401` without the token |
 | 5 | `hf-proxy`; buddy and aidwalk use it | a video seeks in both viewers |
-| 6 | topdo's worker on `filestore` | topdo's phone and desktop sync once each way |
+| 6 ☑ | topdo's worker on `filestore` | topdo's phone and desktop sync once each way |
 
 topdo is a public repository with its own design docs. Step 6 happens only if topdo's maintainer (the project lead) wants it. Until then, topdo's protocol is the reference and filestore's tests use topdo's cases.
 

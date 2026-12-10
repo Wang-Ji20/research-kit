@@ -7,6 +7,6 @@
     "declaration": true,
     "emitDeclarationOnly": true
   },
-  "include": ["gate", "serve", "filestore"],
+  "include": ["gate", "serve", "filestore", "hf-proxy"],
   "exclude": ["**/*.test.ts"]
 }

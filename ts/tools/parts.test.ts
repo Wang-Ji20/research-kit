@@ -4,7 +4,7 @@
  *
  * - a part imports another part only through that part's entry file, `<part>/<part>.ts`;
  * - gate imports nothing outside itself; serve imports only Node; filestore imports nothing but
- *   in its Node store, folder.ts; nothing imports site-kit.
+ *   in its Node store, folder.ts; hf-proxy imports nothing; nothing imports site-kit.
  *
  * Runs on the TypeScript sources, so it needs no build: `node --test tools/parts.test.ts`.
  */
@@ -16,14 +16,15 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const PARTS = ['gate', 'serve', 'filestore', 'site-kit'];
+const PARTS = ['gate', 'serve', 'filestore', 'hf-proxy', 'site-kit'];
 // Which parts each part may import, through their entry files.
-const ALLOWED: Record<string, string[]> = { gate: [], serve: [], filestore: [], 'site-kit': ['gate', 'serve'] };
+const ALLOWED: Record<string, string[]> = { gate: [], serve: [], filestore: [], 'hf-proxy': [], 'site-kit': ['gate', 'serve'] };
 // Packages a part may import by name. Tests may also use node:test and node:assert.
 const PACKAGES: Record<string, RegExp> = {
   gate: /^node:(test|assert\/strict|assert)$/,
   serve: /^node:/,
   filestore: /^node:(test|assert\/strict|assert)$/,
+  'hf-proxy': /^node:(test|assert\/strict|assert)$/,
   'site-kit': /./,
 };
 // Files that may import Node though their part may not: filestore's own Node store and the tests.

@@ -1,7 +1,7 @@
 {
   "name": "research-kit",
-  "version": "0.4.0",
-  "description": "Reusable parts for small sites on Cloudflare Workers or Node: a login gate, a Node host for Web handlers, text files with versions, and site-kit, a docs site from plain Markdown.",
+  "version": "0.5.0",
+  "description": "Reusable parts for small sites on Cloudflare Workers or Node: a login gate, a Node host for Web handlers, text files with versions, a private Hugging Face proxy, and site-kit, a docs site from plain Markdown.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -26,6 +26,10 @@
       "types": "./lib/filestore/filestore.d.ts",
       "default": "./lib/filestore/filestore.js"
     },
+    "./hf-proxy": {
+      "types": "./lib/hf-proxy/hf-proxy.d.ts",
+      "default": "./lib/hf-proxy/hf-proxy.js"
+    },
     "./filestore/folder": {
       "types": "./lib/filestore/folder.d.ts",
       "default": "./lib/filestore/folder.js"
@@ -41,7 +45,7 @@
   ],
   "scripts": {
     "compile": "node tools/build.ts",
-    "test": "pnpm run compile && node --test lib/gate/gate.test.js lib/serve/serve.test.js lib/filestore/filestore.test.js lib/site-kit/core/core.test.js lib/site-kit/deploy/deploy.test.js tools/parts.test.ts",
+    "test": "pnpm run compile && node --test lib/gate/gate.test.js lib/serve/serve.test.js lib/filestore/filestore.test.js lib/hf-proxy/hf-proxy.test.js lib/site-kit/core/core.test.js lib/site-kit/deploy/deploy.test.js tools/parts.test.ts",
     "check": "pnpm run compile && node lib/site-kit/cli.js check",
     "build": "pnpm run compile && node lib/site-kit/cli.js build",
     "build:plain": "pnpm run compile && node lib/site-kit/cli.js build-plain",

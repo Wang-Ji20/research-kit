@@ -8,7 +8,7 @@ Reusable parts for the project lead's projects, research or not: what one projec
 | **gate**: the login in front of a site or an app, in a Worker or on Node | [`ts/gate/`](ts/gate/README.md) | usable |
 | **serve**: runs a Worker-style handler as a plain Node server | [`ts/serve/`](ts/serve/README.md) | usable |
 | **filestore**: named text files with versions, synced between devices, in R2 or a folder | [`ts/filestore/`](ts/filestore/README.md) | usable |
-| **hf-proxy**: a private Hugging Face repository through the server | `ts/` | planned ([design](docs/design/shared-parts.md)) |
+| **hf-proxy**: one file of a private Hugging Face repository through the server, seekable video included | [`ts/hf-proxy/`](ts/hf-proxy/README.md) | usable |
 | **labkit**: Python utilities for evaluation pipelines | `python/labkit/` | planned |
 | **docskit**: docs tooling (status diagrams, doc snapshots, paper downloads) | `python/docskit/` | planned |
 | Project template | `template/` | planned |
