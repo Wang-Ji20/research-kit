@@ -50,8 +50,8 @@ export type DocsIndex = {
 export type StarlightSidebarEntry = { slug: string } | { label: string; collapsed: boolean; items: StarlightSidebarEntry[] };
 
 const CONTENT_MODULE = fileURLToPath(new URL('./content.js', import.meta.url));
-// This file runs from lib/adapter/; the package's own package.json is two folders up.
-const KIT_PACKAGE = fileURLToPath(new URL('../../package.json', import.meta.url));
+// This file runs from lib/site-kit/adapter/; the package's own package.json is three folders up.
+const KIT_PACKAGE = fileURLToPath(new URL('../../../package.json', import.meta.url));
 
 /** Links each of the kit's dependencies into `nodeModules`, where the kit finds it. */
 function linkDependencies(nodeModules: string): void {

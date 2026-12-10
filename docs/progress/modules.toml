@@ -45,12 +45,38 @@ doc = "design/site-kit.md"
 [[module]]
 id = "site-gate"
 name = "Gate"
-note = "Worker and Node server"
-status = "partial"
+note = "own part; optional per site"
+status = "done"
 row = 2
 col = 0
-span = 2
-doc = "design/site-kit.md"
+doc = "design/shared-parts.md#gate"
+
+[[module]]
+id = "serve"
+name = "serve"
+note = "any handler on Node"
+status = "done"
+row = 2
+col = 1
+doc = "design/shared-parts.md#serve"
+
+[[module]]
+id = "filestore"
+name = "filestore"
+note = "text files with versions"
+status = "todo"
+row = 3
+col = 0
+doc = "design/shared-parts.md#filestore"
+
+[[module]]
+id = "hf-proxy"
+name = "hf-proxy"
+note = "private Hugging Face files"
+status = "todo"
+row = 3
+col = 1
+doc = "design/shared-parts.md#hf-proxy"
 
 [[module]]
 id = "labkit"

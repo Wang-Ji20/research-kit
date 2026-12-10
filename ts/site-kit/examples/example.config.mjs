@@ -8,6 +8,8 @@ export default {
   subtitle: 'Research docs',
   // The Cloudflare Worker `site-kit deploy` deploys to.
   worker: 'example-docs',
+  // true (the default): every page needs the access token. false: the site is public.
+  gate: true,
   docsDir: 'docs',
   // The glossary doc, relative to docsDir: each term links to its entry at its first use on the site.
   glossary: 'glossary.md',

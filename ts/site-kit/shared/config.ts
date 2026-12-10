@@ -33,6 +33,7 @@ export type SiteConfigFile = {
   title: string;
   subtitle?: string;
   worker?: string;
+  gate?: boolean;
   logo?: string;
   root?: string;
   docsDir?: string;
@@ -48,6 +49,7 @@ export type SiteConfig = {
   title: string;
   subtitle: string;
   worker: string | null;
+  gate: boolean;
   logo: string | null;
   root: string;
   docsDir: string;
@@ -77,6 +79,8 @@ function normalize(raw: SiteConfigFile, configPath: string): SiteConfig {
     title: raw.title,
     subtitle: raw.subtitle ?? '',
     worker: raw.worker ?? null,
+    // True unless the config says false: a config that forgets the field keeps its docs private.
+    gate: raw.gate ?? true,
     logo: raw.logo === undefined ? null : resolve(root, raw.logo),
     root,
     docsDir: resolve(root, raw.docsDir ?? 'docs'),

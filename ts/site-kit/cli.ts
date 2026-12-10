@@ -13,8 +13,9 @@ import { parseArgs } from 'node:util';
 import { DEFAULT_CONFIG, loadConfig, workPaths } from './shared/config.js';
 import { buildPlain } from './fallback/build.js';
 import { checkParity } from './fallback/parity.js';
-import { deploy } from './gate/deploy.js';
-import { serveGated } from './gate/serve-node.js';
+import { gate } from '../gate/gate.js';
+import { serveHandler, staticFiles } from '../serve/serve.js';
+import { deploy } from './deploy/deploy.js';
 import type { AstroInlineConfig } from 'astro';
 import type { SiteConfig } from './shared/config.js';
 
@@ -31,8 +32,8 @@ const USAGE = `usage: site-kit <command> [--config <file>] [--port <port>] [--dr
   check          both builds, then compare them and check the theme
   dev            Starlight dev server with live reload, no gate
   preview        Starlight build, served without the gate
-  serve          the Starlight build behind the gate (needs AUTH_TOKEN)
-  serve-plain    the fallback build behind the gate (needs AUTH_TOKEN)
+  serve          the Starlight build, behind the gate unless the config says gate: false
+  serve-plain    the fallback build, the same way (the gate needs AUTH_TOKEN)
   deploy         the Starlight build to the config's Cloudflare Worker
   deploy-plain   the fallback build to the config's Cloudflare Worker`;
 
@@ -76,13 +77,25 @@ async function preview(config: SiteConfig): Promise<number> {
   return 0;
 }
 
-function serve(folder: string, port: number): number {
+/** Says once that the site is public, so that turning the gate off is never silent. */
+function notePublic(config: SiteConfig): void {
+  if (!config.gate) console.log('public site: no gate (the site config says gate: false)');
+}
+
+function serve(config: SiteConfig, folder: string, port: number): number {
+  const files = staticFiles(folder);
+  if (!config.gate) {
+    notePublic(config);
+    serveHandler(files, port, `public ${folder}`);
+    return 0;
+  }
   const token = (process.env.AUTH_TOKEN ?? '').trim();
   if (token === '') {
     console.error('serve: set AUTH_TOKEN, the access token readers type in; use a long random string');
     return 1;
   }
-  serveGated(folder, port, token);
+  const gated = (request: Request): Promise<Response> => gate(request, { token }, files);
+  serveHandler(gated, port, `gated ${folder}`);
   return 0;
 }
 
@@ -103,15 +116,15 @@ async function main(): Promise<number> {
   const port = Number(values.port);
   const extra = values['dry-run'] ? ['--dry-run'] : [];
   switch (command) {
-    case 'build': return buildStarlight(config);
-    case 'build-plain': buildPlain(config); return 0;
+    case 'build': notePublic(config); return buildStarlight(config);
+    case 'build-plain': notePublic(config); buildPlain(config); return 0;
     case 'check': return check(config);
     case 'dev': return dev(config);
     case 'preview': return preview(config);
-    case 'serve': return serve(paths.dist, port);
-    case 'serve-plain': return serve(paths.distPlain, port);
-    case 'deploy': return deploy(config, paths.dist, extra);
-    case 'deploy-plain': return deploy(config, paths.distPlain, extra);
+    case 'serve': return serve(config, paths.dist, port);
+    case 'serve-plain': return serve(config, paths.distPlain, port);
+    case 'deploy': notePublic(config); return deploy(config, paths.dist, extra);
+    case 'deploy-plain': notePublic(config); return deploy(config, paths.distPlain, extra);
   }
 }
 

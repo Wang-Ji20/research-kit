@@ -1,0 +1,12 @@
+{
+  // Type declarations (.d.ts) for the parts other projects import: research-kit/gate and
+  // research-kit/serve. site-kit is a command, not imported, and its Astro types cannot be
+  // written out portably, so it gets none.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "emitDeclarationOnly": true
+  },
+  "include": ["gate", "serve"],
+  "exclude": ["**/*.test.ts"]
+}

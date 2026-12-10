@@ -15,7 +15,8 @@ import { fileURLToPath } from 'node:url';
 
 const KIT = fileURLToPath(new URL('..', import.meta.url));
 const LIB = join(KIT, 'lib');
-const FOLDERS = ['core', 'shared', 'adapter', 'fallback', 'gate'];
+// One folder per part; site-kit's layers sit inside site-kit/.
+const FOLDERS = ['gate', 'serve', 'site-kit'];
 // tsc writes these; everything else in FOLDERS is copied as it is, but for local state such as
 // wrangler's .wrangler/ folder.
 const COMPILED = /\.ts$/;
@@ -25,18 +26,22 @@ function isCopied(path: string): boolean {
   return !COMPILED.test(name) && !name.startsWith('.');
 }
 
-function compile(): number {
+/** Runs tsc with the config `project`, relative to the package. */
+function compile(project: string): number {
   const kit = createRequire(join(KIT, 'package.json'));
   const typescript = kit.resolve('typescript/package.json');
   const tsc = join(dirname(typescript), 'bin', 'tsc');
-  const result = spawnSync(process.execPath, [tsc, '-p', KIT], { stdio: 'inherit' });
+  const result = spawnSync(process.execPath, [tsc, '-p', join(KIT, project)], { stdio: 'inherit' });
   return result.status ?? 1;
 }
 
 function main(): number {
   rmSync(LIB, { recursive: true, force: true });
-  const status = compile();
+  const status = compile('tsconfig.json');
   if (status !== 0) return status;
+  // The .d.ts files of the parts other projects import (tsconfig.types.json says why only those).
+  const types = compile('tsconfig.types.json');
+  if (types !== 0) return types;
   for (const folder of FOLDERS) {
     const source = join(KIT, folder);
     const target = join(LIB, folder);

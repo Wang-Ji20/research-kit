@@ -1,6 +1,7 @@
 /**
- * Deploys a build behind the gate as the Cloudflare Worker the site config names (`worker`), so
- * two projects never deploy over each other. `site-kit deploy` and `site-kit deploy-plain` run it.
+ * Deploys a build as the Cloudflare Worker the site config names (`worker`), so two projects
+ * never deploy over each other: behind the gate, or as plain files when the config says
+ * `gate: false`. `site-kit deploy` and `site-kit deploy-plain` run it.
  *
  * It writes the wrangler config `.site-kit/wrangler.json` in the project, then runs the
  * project's own wrangler: the project installs wrangler itself, since only a project that
@@ -8,7 +9,7 @@
  * runs the Worker locally, and `wrangler secret put AUTH_TOKEN -c .site-kit/wrangler.json` sets
  * its token.
  *
- * This script reads the site config; the gate itself (gate.ts, worker.ts) reads nothing.
+ * This script reads the site config; the gate itself (worker.ts, research-kit/gate) reads nothing.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -20,19 +21,18 @@ import type { SiteConfig } from '../shared/config.js';
 
 const WORKER = fileURLToPath(new URL('./worker.js', import.meta.url));
 
-/** The wrangler config for one build folder of one site. */
-function wranglerConfig(worker: string, folder: string): object {
+/**
+ * The wrangler config for one build folder of one site. Gated: the gate Worker runs first for
+ * every request, pictures and search index included. Public: assets only, no Worker, so
+ * Cloudflare serves the files without running code.
+ */
+export function wranglerConfig(worker: string, folder: string, gated: boolean): object {
+  const base = { name: worker, compatibility_date: '2026-10-06' };
+  if (!gated) return { ...base, assets: { directory: folder, not_found_handling: '404-page' } };
   return {
-    name: worker,
+    ...base,
     main: WORKER,
-    compatibility_date: '2026-10-06',
-    assets: {
-      directory: folder,
-      binding: 'ASSETS',
-      // Every request, pictures and search index included, passes the gate.
-      run_worker_first: true,
-      not_found_handling: '404-page',
-    },
+    assets: { directory: folder, binding: 'ASSETS', run_worker_first: true, not_found_handling: '404-page' },
   };
 }
 
@@ -60,7 +60,7 @@ export function deploy(config: SiteConfig, folder: string, extra: string[]): num
     return 1;
   }
   const configPath = join(config.work, 'wrangler.json');
-  const settings = wranglerConfig(config.worker, folder);
+  const settings = wranglerConfig(config.worker, folder, config.gate);
   mkdirSync(config.work, { recursive: true });
   writeFileSync(configPath, JSON.stringify(settings, null, 2));
   const args = ['deploy', '-c', configPath, ...extra];

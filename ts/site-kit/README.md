@@ -1,15 +1,15 @@
 # site-kit
 
-A gated documentation site with progress and results dashboards, built from a project's plain-Markdown `docs/`. Why it is built this way: [`docs/design/site-kit.md`](../../docs/design/site-kit.md).
+A documentation site with progress and results dashboards, built from a project's plain-Markdown `docs/`, gated or public. Why it is built this way: [`docs/design/site-kit.md`](../../docs/design/site-kit.md).
 
-It is a package: a project installs it, keeps a site config in its own folder, and builds and hosts its own site with the `site-kit` command. The kit never reads one project from another's folder.
+It is one part of the `research-kit` package ([`../README.md`](../README.md)): a project installs the package, keeps a site config in its own folder, and builds and hosts its own site with the `site-kit` command. The kit never reads one project from another's folder.
 
 It makes the same site two ways:
 
 - **Starlight build** (`.site-kit/dist/`): search, navigation, a table of contents on every page.
 - **Fallback build** (`.site-kit/dist-plain/`): plain HTML. Needs only Node: no package install, no network.
 
-Either one is served behind the **gate**, a login that asks for a shared token, on any machine with Node or as a Cloudflare Worker.
+Either one is served behind the **gate** ([`../gate/`](../gate/README.md)), a login that asks for a shared token, on any machine with Node or as a Cloudflare Worker. A site whose config says `gate: false` is public instead.
 
 Both builds have the same look: `shared/theme.css` holds its tokens (colours, borders, shadows, fonts) and doc text styles. To change the look, change the tokens there; [the design](../../docs/design/site-kit.md#rules) says which file does what.
 
@@ -17,13 +17,7 @@ Both builds have the same look: `shared/theme.css` holds its tokens (colours, bo
 
 You need Node 22.18 or newer. The examples use pnpm 12 or newer; npm works the same way.
 
-1. Install a release of the kit. Each [GitHub release](https://github.com/Wang-Ji20/research-kit/releases) named `site-kit-v<version>` holds the compiled package as a `.tgz` file:
-
-   ```bash
-   pnpm add -D https://github.com/Wang-Ji20/research-kit/releases/download/site-kit-v0.2.1/site-kit-0.2.1.tgz
-   ```
-
-   To update, install the newer release's file the same way.
+1. Install a release of the `research-kit` package, as [`../README.md`](../README.md#install) says. It brings the `site-kit` command.
 
 2. Write `site.config.mjs` in the project folder (see [The site config](#the-site-config)):
 
@@ -56,10 +50,12 @@ Run each as `site-kit <command>` in the project folder. Each reads `site.config.
 | `check` | Both builds, then `fallback/parity.ts` (same pages at the same addresses, no broken links) and `adapter/theme-check.ts` (every Starlight class the theme restyles still exists) |
 | `dev` | Starlight dev server with live reload, no gate. Search is empty here: Starlight's search index is made only by a build |
 | `preview` | Starlight build, then serves it on port 4321, or the next free port, with search and without the gate. Stop it with Ctrl-C |
-| `serve`, `serve-plain` | Either build behind the gate on port 8787 (`--port` for another); needs `AUTH_TOKEN` |
+| `serve`, `serve-plain` | Either build on port 8787 (`--port` for another): behind the gate, which needs `AUTH_TOKEN`, or public with `gate: false` |
 | `deploy`, `deploy-plain` | Either build to the Cloudflare Worker the config's `worker` field names; `--dry-run` checks without uploading |
 
-`build-plain`, `serve` and `serve-plain` run on Node alone, without the kit's dependencies: `node node_modules/site-kit/lib/cli.js build-plain` works even where installing the kit's dependencies fails.
+With `gate: false`, `build`, `serve` and `deploy` say `public site: no gate` once, so a public site is never one by accident.
+
+`build-plain`, `serve` and `serve-plain` run on Node alone, without the kit's dependencies: `node node_modules/research-kit/lib/site-kit/cli.js build-plain` works even where installing the kit's dependencies fails.
 
 ## The site config
 
@@ -70,6 +66,7 @@ A project keeps one config file in its own repository, `site.config.mjs` in its 
 | `title` | The site's name | required |
 | `subtitle` | A line under the name in the header | none |
 | `worker` | The name of the project's Cloudflare Worker, for `site-kit deploy` | none: no deploy |
+| `gate` | `true`: every page, picture and the search index need the token. `false`: the site is public | `true` |
 | `logo` | A picture before the name in the header, relative to `root`; served at `/_kit/logo.<extension>` | none |
 | `root` | The project folder, relative to the config file | the config file's folder |
 | `docsDir` | The docs folder, relative to `root` | `docs` |
@@ -89,7 +86,7 @@ The file formats the kit reads are documented in `core/board.ts` (tickets and mo
 
 ## Host the site
 
-Pick one. Both serve every file, pictures and search index included, through the gate.
+Pick one. With the gate on, both serve every file, pictures and search index included, through it.
 
 ### On any machine with Node
 
@@ -99,6 +96,8 @@ Pick one. Both serve every file, pictures and search index included, through the
 pnpm exec site-kit build
 AUTH_TOKEN=some-long-random-secret pnpm exec site-kit serve --port 8787
 ```
+
+A public site (`gate: false`) needs no `AUTH_TOKEN`.
 
 ### On Cloudflare
 
@@ -111,22 +110,13 @@ pnpm exec wrangler secret put AUTH_TOKEN -c .site-kit/wrangler.json   # once per
 pnpm exec site-kit deploy
 ```
 
+A public site deploys its files alone, with no Worker code and no secret to set: Cloudflare serves them without running anything.
+
 To try the Worker locally, put `AUTH_TOKEN=...` in `.site-kit/.dev.vars` and run `pnpm exec wrangler dev -c .site-kit/wrangler.json`.
 
 ## Work on the kit
 
-The kit is written in TypeScript. Node runs TypeScript only outside `node_modules/`, so the package runs from `lib/`, which `tools/build.ts` writes: tsc compiles the `.ts` files, then the script copies the `.astro`, CSS and vendored files beside them. Every script below compiles first.
-
-In this folder, `pnpm install`, then:
-
-| Script | What it does |
-|---|---|
-| `pnpm run compile` | Writes `lib/` |
-| `pnpm test` | Unit tests of `core/` and `gate/` |
-| `pnpm run check` | `site-kit check` on research-kit's own docs (`site.config.mjs` here) |
-| `pnpm run dev`, `preview`, `serve` | The same commands on research-kit's own docs |
-
-To release, raise `version` in `package.json`, commit, and push the tag `site-kit-v<version>`. The workflow `.github/workflows/site-kit-release.yml` then tests and checks the kit, packs it with `pnpm pack` and attaches the `.tgz` to a new GitHub release.
+See [`../README.md`](../README.md#work-on-the-package): the package's scripts build, test and check every part. `pnpm run check` runs `site-kit check` on research-kit's own docs (`../site.config.mjs`).
 
 ## Known issues
 

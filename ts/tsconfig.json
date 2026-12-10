@@ -1,6 +1,7 @@
 {
-  // Compiles the kit's TypeScript into lib/, the folder the package runs from. tools/build.ts runs
-  // tsc, then copies the files tsc does not handle: .astro components, CSS and vendored code.
+  // Compiles the package's TypeScript into lib/, the folder it runs from, one folder per part
+  // (lib/gate/, lib/serve/, lib/site-kit/). tools/build.ts runs tsc, then copies the files tsc
+  // does not handle: .astro components, CSS and vendored code.
   "compilerOptions": {
     "target": "ES2023",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
@@ -15,5 +16,6 @@
     "resolveJsonModule": true,
     "skipLibCheck": true
   },
-  "include": ["cli.ts", "core", "shared", "adapter", "fallback", "gate"]
+  "include": ["gate", "serve", "site-kit"],
+  "exclude": ["site-kit/examples"]
 }

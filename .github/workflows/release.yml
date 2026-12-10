@@ -1,0 +1,51 @@
+# Publishes the research-kit package to npm when a tag such as v0.3.0 is pushed, after its tests
+# and site check pass. Projects install it with `pnpm add -D research-kit`; ts/README.md says how.
+# The first release publishes with the repository secret NPM_TOKEN. After that, npm's trusted
+# publishing lets this workflow publish without a token: see ts/README.md, "Release".
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  # npm provenance: the registry records that this workflow built the package from this commit.
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          # Node 24 brings npm 11, which trusted publishing needs (11.5.1 or newer).
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - name: The tag names the version in package.json
+        run: |
+          version=$(node -p "require('./package.json').version")
+          test "$GITHUB_REF_NAME" = "v$version"
+      - run: pnpm test
+      - run: pnpm run check
+      - name: Publish to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        # npm, not pnpm, publishes: npm's own client speaks trusted publishing. lib/ is already
+        # built by the tests above.
+        run: npm publish
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          notes="npm: https://www.npmjs.com/package/research-kit/v/$version"
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes "$notes"

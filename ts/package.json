@@ -1,0 +1,71 @@
+{
+  "name": "research-kit",
+  "version": "0.3.0",
+  "description": "Reusable parts for small sites on Cloudflare Workers or Node: a login gate, a Node host for Web handlers, and site-kit, a docs site from plain Markdown.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Wang-Ji20/research-kit.git",
+    "directory": "ts"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "type": "module",
+  "exports": {
+    "./gate": {
+      "types": "./lib/gate/gate.d.ts",
+      "default": "./lib/gate/gate.js"
+    },
+    "./serve": {
+      "types": "./lib/serve/serve.d.ts",
+      "default": "./lib/serve/serve.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "site-kit": "lib/site-kit/cli.js"
+  },
+  "files": [
+    "lib/",
+    "!lib/**/*.test.*"
+  ],
+  "scripts": {
+    "compile": "node tools/build.ts",
+    "test": "pnpm run compile && node --test lib/gate/gate.test.js lib/serve/serve.test.js lib/site-kit/core/core.test.js lib/site-kit/deploy/deploy.test.js tools/parts.test.ts",
+    "check": "pnpm run compile && node lib/site-kit/cli.js check",
+    "build": "pnpm run compile && node lib/site-kit/cli.js build",
+    "build:plain": "pnpm run compile && node lib/site-kit/cli.js build-plain",
+    "dev": "pnpm run compile && node lib/site-kit/cli.js dev",
+    "preview": "pnpm run compile && node lib/site-kit/cli.js preview",
+    "serve": "node lib/site-kit/cli.js serve"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/starlight": "^0.43.2",
+    "astro": "^7.4.13",
+    "smol-toml": "^1.9.1",
+    "unist-util-visit": "^5.2.0"
+  },
+  "peerDependencies": {
+    "wrangler": "^4.169.1"
+  },
+  "peerDependenciesMeta": {
+    "wrangler": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^26.6.11",
+    "@types/unist": "^3.0.3",
+    "marked": "18.3.0",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.169.1"
+  },
+  "engines": {
+    "node": ">=22.18",
+    "pnpm": ">=12"
+  }
+}

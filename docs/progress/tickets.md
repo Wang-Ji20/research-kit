@@ -40,3 +40,14 @@ Every ticket and its status. **Status markers:** ☐ open, ◐ partly done, ☑ 
 | K-28 | ☐ site-kit runner: run a runnable spec rule's test cases in the browser through Pyodide, with an import check. | — | — | K-27 |
 | K-29 | ☐ site-kit experiments: facts from `experiments.toml` under each record, an experiments dashboard, and a check on cited IDs. | — | — | K-25 |
 | K-7 | ☐ A copier template for new projects: `AGENTS.md`, `docs/`, site config. | — | — | K-5, K-6, K-25 |
+
+## Shared parts
+
+| ID | Ticket | Owner | Due | Depends |
+|---|---|---|---|---|
+| S-1 | ☑ One `research-kit` package with entry points; `gate` and `serve` out of site-kit; site-kit's `gate` field for public sites ([design](../design/shared-parts.md)). | Claude Code | 2026-12-10 | — |
+| S-2 | ☐ Publish `research-kit` 0.3.0 to npm (tag `v0.3.0`, secret `NPM_TOKEN`) and move buddy to it (`research-kit/gate`, new `gate()` options). | Project lead | — | S-1 |
+| S-3 | ☐ The dashboard Worker on `gate`. | — | — | S-2 |
+| S-4 | ☐ `filestore` from topdo's sync server; the dashboard reads through it. Check that R2's ETag is the MD5 of a file written in one `put`. | — | — | S-3 |
+| S-5 | ☐ aidwalk's `auth.ts` replaced by `gate`; its page keeps no token in `localStorage`. | — | — | S-2 |
+| S-6 | ☐ `hf-proxy`; buddy and aidwalk use it, each with a fixed list of repositories. | — | — | S-2 |
