@@ -1,6 +1,6 @@
 {
   "name": "research-kit",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Reusable parts for small sites on Cloudflare Workers or Node: a login gate, a Node host for Web handlers, and site-kit, a docs site from plain Markdown.",
   "license": "MIT",
   "repository": {

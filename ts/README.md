@@ -41,12 +41,9 @@ In this folder, `pnpm install`, then:
 
 Raise `version` in `package.json`, commit, and push the tag `v<version>`. The workflow `.github/workflows/release.yml` then tests and checks the package, publishes it to npm with `npm publish`, and makes a GitHub release that links to it.
 
-**How the workflow proves it may publish.** npm's trusted publishing: GitHub gives the workflow a short-lived signed identity (OIDC), and npm accepts it because the package's settings name this repository and workflow file. No token is stored anywhere, and npm adds a provenance record to each version. A package must exist before it can name a trusted publisher, so the first version went out with a token:
+**How the workflow proves it may publish.** npm's trusted publishing: GitHub gives the workflow a short-lived signed identity (OIDC), and npm accepts it because the package's settings name this repository and workflow file. No token is stored anywhere, and npm adds a provenance record to each version. The trusted publisher is set on npmjs.com: the package → Settings → Trusted Publisher → GitHub Actions, with user `Wang-Ji20`, repository `research-kit`, workflow filename `release.yml` and no environment. Renaming the workflow file or the repository breaks publishing until that setting is changed to match.
 
-1. **First release, with a token.** The repository secret `NPM_TOKEN` holds an npm token that may publish (`gh secret set NPM_TOKEN -R Wang-Ji20/research-kit`). Push the tag; the publish step uses the token through `NODE_AUTH_TOKEN`.
-2. **Name the trusted publisher** on npmjs.com: the package → Settings → Trusted Publisher → GitHub Actions. Organization or user `Wang-Ji20`, repository `research-kit`, workflow filename `release.yml`, environment empty. A new setting expires unless a publish uses it within 2 days.
-3. **Drop the token.** In `release.yml`, delete the `env:` lines with `NODE_AUTH_TOKEN` from the publish step. Release the next version and check that it publishes.
-4. **Lock it.** In the package's Settings → Publishing access, choose "Require two-factor authentication and disallow tokens". Then delete the token on npmjs.com and the secret: `gh secret delete NPM_TOKEN -R Wang-Ji20/research-kit`.
+A package must exist before it can name a trusted publisher, so 0.3.0 went out with an npm token; 0.3.1 was the first version without one. Changing the setting on npmjs.com asks for the account's second factor, a passkey.
 
 Trusted publishing needs npm 11.5.1 or newer, which is why the workflow uses Node 24, and GitHub's own runners, not self-hosted ones.
 

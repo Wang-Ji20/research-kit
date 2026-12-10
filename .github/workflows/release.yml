@@ -1,7 +1,7 @@
 # Publishes the research-kit package to npm when a tag such as v0.3.0 is pushed, after its tests
 # and site check pass. Projects install it with `pnpm add -D research-kit`; ts/README.md says how.
-# The first release publishes with the repository secret NPM_TOKEN. After that, npm's trusted
-# publishing lets this workflow publish without a token: see ts/README.md, "Release".
+# npm's trusted publishing lets this workflow publish without a token: npm checks GitHub's OIDC
+# identity for this repository and this file. See ts/README.md, "Release".
 name: release
 
 on:
@@ -20,11 +20,11 @@ jobs:
       run:
         working-directory: ts
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           version: 12
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           # Node 24 brings npm 11, which trusted publishing needs (11.5.1 or newer).
           node-version: 24
@@ -37,8 +37,6 @@ jobs:
       - run: pnpm test
       - run: pnpm run check
       - name: Publish to npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         # npm, not pnpm, publishes: npm's own client speaks trusted publishing. lib/ is already
         # built by the tests above.
         run: npm publish
