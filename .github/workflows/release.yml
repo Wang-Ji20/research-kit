@@ -28,7 +28,8 @@ jobs:
         with:
           # Node 24 brings npm 11, which trusted publishing needs (11.5.1 or newer).
           node-version: 24
-          registry-url: https://registry.npmjs.org
+          # No registry-url: it writes an .npmrc with an auth token line, and trusted publishing
+          # needs npm to find no token at all.
       - run: pnpm install --frozen-lockfile
       - name: The tag names the version in package.json
         run: |
@@ -39,7 +40,9 @@ jobs:
       - name: Publish to npm
         # npm, not pnpm, publishes: npm's own client speaks trusted publishing. lib/ is already
         # built by the tests above.
-        run: npm publish
+        run: |
+          npm --version
+          npm publish --loglevel verbose
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
