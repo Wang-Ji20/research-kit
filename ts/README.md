@@ -43,6 +43,8 @@ Raise `version` in `package.json`, commit, and push the tag `v<version>`. The wo
 
 **How the workflow proves it may publish.** npm's trusted publishing: GitHub gives the workflow a short-lived signed identity (OIDC), and npm accepts it because the package's settings name this repository and workflow file. No token is stored anywhere, and npm adds a provenance record to each version. The trusted publisher is set on npmjs.com: the package → Settings → Trusted Publisher → GitHub Actions, with user `Wang-Ji20`, repository `research-kit`, workflow filename `release.yml` and no environment. Renaming the workflow file or the repository breaks publishing until that setting is changed to match.
 
+The setting must allow **direct publishing** (`npm publish`). npm's default for a new trusted publisher allows only staged publishing (`npm stage publish`, then approval on npmjs.com), and refuses `npm publish` with `403 OIDC permission denied for this action`; that refused 0.3.1 on 2026-12-10.
+
 A package must exist before it can name a trusted publisher, so 0.3.0 went out with an npm token; 0.3.2 was the first version without one. Changing the setting on npmjs.com asks for the account's second factor, a passkey.
 
 Trusted publishing needs npm 11.5.1 or newer, which is why the workflow uses Node 24, and GitHub's own runners, not self-hosted ones.
