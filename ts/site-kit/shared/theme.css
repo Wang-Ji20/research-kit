@@ -369,6 +369,9 @@ h1#_top,
   vertical-align: top;
 }
 
+/* An HTML table cell whose content is Markdown (blank lines around it) holds a paragraph. */
+:is(.sl-markdown-content, .kit-prose) :is(td, th) > p { margin: 0; }
+
 :is(.sl-markdown-content, .kit-prose) td code {
   overflow-wrap: normal;
   white-space: nowrap;
