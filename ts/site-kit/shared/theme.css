@@ -369,6 +369,32 @@ h1#_top,
   vertical-align: top;
 }
 
+/*
+ * A table written as HTML in the doc has no frame: Markdown tables get theirs from a plugin, but
+ * raw HTML reaches Starlight's tree only after every plugin has run. So the table is its own
+ * frame: as wide as its content, at most as wide as the screen allows (the doc's wide column),
+ * scrolling sideways inside itself beyond that, so the page never scrolls with it. Being as wide
+ * as its content, its rows always fill it.
+ */
+:is(.sl-markdown-content, .kit-prose) > table {
+  grid-column: wide;
+  justify-self: center;
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border: var(--kit-border);
+  box-shadow: var(--kit-shadow);
+  background: var(--kit-paper);
+}
+
+/* A long equation scrolls inside its own line instead of widening the page. */
+:is(.sl-markdown-content, .kit-prose) .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.25em;
+}
+
 /* An HTML table cell whose content is Markdown (blank lines around it) holds a paragraph. */
 :is(.sl-markdown-content, .kit-prose) :is(td, th) > p { margin: 0; }
 
