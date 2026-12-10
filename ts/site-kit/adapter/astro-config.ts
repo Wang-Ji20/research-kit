@@ -8,7 +8,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import starlight from '@astrojs/starlight';
+import rehypeKatex from 'rehype-katex';
+import remarkMath from 'remark-math';
 import { dashboardsOf, workPaths } from '../shared/config.js';
 import { remarkDocLinks } from './remark-doc-links.js';
 import { remarkGlossary } from './remark-glossary.js';
@@ -18,6 +21,8 @@ import type { Dashboard, SiteConfig } from '../shared/config.js';
 import type { DocsIndex, StarlightSidebarEntry } from './sync-docs.js';
 
 const KIT = fileURLToPath(new URL('..', import.meta.url));
+// KaTeX's stylesheet, found from the kit, so a project need not install KaTeX itself.
+const KATEX_CSS = createRequire(import.meta.url).resolve('katex/dist/katex.min.css');
 
 function kitFile(path: string): string {
   return join(KIT, path);
@@ -58,7 +63,9 @@ export function astroConfigOf(config: SiteConfig): AstroInlineConfig {
 
   const contentDir = `${paths.content}/`;
   const linkPlugin = remarkDocLinks({ contentDir, files: index.files, byContent: index.byContent, rules: config.links });
-  const remarkPlugins = [linkPlugin, remarkTableFrame];
+  // remark-math reads $…$ and $$…$$ as math; rehype-katex renders it to HTML at build time, so
+  // the page needs no script for it.
+  const remarkPlugins = [remarkMath, linkPlugin, remarkTableFrame];
   if (config.glossary !== null) {
     // Runs after the link plugin, so the term links it adds are not resolved again.
     const glossaryOptions = { contentDir, byContent: index.byContent, glossaryPath: config.glossary, entries: index.glossary, termsByDoc: index.termsByDoc };
@@ -71,7 +78,7 @@ export function astroConfigOf(config: SiteConfig): AstroInlineConfig {
     outDir: paths.dist,
     // No astro.config file: this function is the whole config.
     configFile: false,
-    markdown: { remarkPlugins },
+    markdown: { remarkPlugins, rehypePlugins: [rehypeKatex] },
     vite: {
       // The kit's components read the generated files through this name.
       resolve: { alias: { 'site-kit:generated': paths.generated } },
@@ -83,7 +90,7 @@ export function astroConfigOf(config: SiteConfig): AstroInlineConfig {
         title: config.title,
         sidebar,
         // The site's look: shared tokens and doc text, then Starlight's own parts restyled.
-        customCss: [kitFile('shared/theme.css'), kitFile('adapter/theme-starlight.css')],
+        customCss: [kitFile('shared/theme.css'), kitFile('adapter/theme-starlight.css'), KATEX_CSS],
         // Code blocks as in the fallback: a dark block with no editor or terminal frame. The dark
         // syntax theme keeps the colours readable on the dark background theme.css gives code.
         expressiveCode: { themes: ['github-dark'], defaultProps: { frame: 'none' } },

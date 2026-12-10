@@ -1,6 +1,6 @@
 {
   "name": "research-kit",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Reusable parts for small sites on Cloudflare Workers or Node: a login gate, a Node host for Web handlers, text files with versions, a private Hugging Face proxy, and site-kit, a docs site from plain Markdown.",
   "license": "MIT",
   "repository": {
@@ -57,6 +57,9 @@
     "@astrojs/markdown-remark": "^7.3.10",
     "@astrojs/starlight": "^0.43.2",
     "astro": "^7.4.13",
+    "katex": "^0.19.1",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
     "smol-toml": "^1.9.1",
     "unist-util-visit": "^5.2.0"
   },

@@ -23,7 +23,7 @@ export type LinkTarget =
 // The link rules of a site that serves all of docs/ and has no paper folder.
 export const NO_RULES: LinkRules = { unserved: [], papers: '' };
 
-const ASSET_EXTENSIONS = ['.png', '.svg', '.jpg', '.jpeg', '.gif'];
+const ASSET_EXTENSIONS = ['.png', '.svg', '.jpg', '.jpeg', '.gif', '.webp', '.avif'];
 
 // A paper's PDF link and the abstract page it opens instead: [pattern, replacement].
 const ABSTRACT_PAGES: [RegExp, string][] = [

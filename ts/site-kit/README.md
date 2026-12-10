@@ -8,8 +8,10 @@ It is one part of the `research-kit` package ([`../README.md`](../README.md)): a
 
 It makes the same site two ways:
 
-- **Starlight build** (`.site-kit/dist/`): search, navigation, a table of contents on every page.
-- **Fallback build** (`.site-kit/dist-plain/`): plain HTML. Needs only Node: no package install, no network.
+- **Starlight build** (`.site-kit/dist/`): search, navigation, a table of contents on every page, and math: `$…$` and `$$…$$` are rendered by KaTeX when the site is built.
+- **Fallback build** (`.site-kit/dist-plain/`): plain HTML. Needs only Node: no package install, no network. Math stays as written.
+
+Pictures a doc links to (png, svg, jpg, gif, webp, avif) are served with it.
 
 Either one is served behind the **gate** ([`../gate/`](../gate/README.md)), a login that asks for a shared token, on any machine with Node or as a Cloudflare Worker. A site whose config says `gate: false` is public instead.
 

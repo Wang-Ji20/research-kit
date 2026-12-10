@@ -14,6 +14,7 @@ test('links resolve like on GitHub', () => {
   assert.deepEqual(resolveLink('design/data.md', '../status.md#frozen', FILES), { kind: 'doc', path: 'status.md', anchor: 'frozen' });
   assert.deepEqual(resolveLink('README.md', 'design/', FILES), { kind: 'doc', path: 'design/README.md', anchor: '' });
   assert.deepEqual(resolveLink('README.md', '../AGENTS.md', FILES), { kind: 'repo', path: 'AGENTS.md' });
+  assert.deepEqual(resolveLink('papers/far.md', '../library/fig.webp', FILES), { kind: 'asset', path: 'library/fig.webp' });
   const rules = { unserved: ['research/library/'], papers: 'research/library/papers/' };
   assert.deepEqual(resolveLink('README.md', 'research/library/x.md', FILES, rules), { kind: 'repo', path: 'research/library/x.md' });
   assert.deepEqual(resolveLink('design/data.md', '../research/library/papers/2501.01234v2.pdf', FILES, rules), { kind: 'external', href: 'https://arxiv.org/abs/2501.01234v2' });
