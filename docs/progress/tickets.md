@@ -46,7 +46,7 @@ Every ticket and its status. **Status markers:** ☐ open, ◐ partly done, ☑ 
 | ID | Ticket | Owner | Due | Depends |
 |---|---|---|---|---|
 | S-1 | ☑ One `research-kit` package with entry points; `gate` and `serve` out of site-kit; site-kit's `gate` field for public sites ([design](../design/shared-parts.md)). | Claude Code | 2026-12-10 | — |
-| S-2 | ◐ Publish `research-kit` to npm by trusted publishing (0.3.0 with a token, 0.3.2 without; 0.3.1 was refused until the trusted publisher allowed direct publishing) and move buddy to it (`research-kit/gate`, new `gate()` options). | Project lead | — | S-1 |
+| S-2 | ☑ Publish `research-kit` to npm by trusted publishing (0.3.0 with a token, 0.3.2 without; 0.3.1 was refused until the trusted publisher allowed direct publishing) and move buddy to it (`research-kit/gate`, new `gate()` options); buddy deployed on 0.3.2. | Project lead | 2026-12-10 | S-1 |
 | S-3 | ☐ The dashboard Worker on `gate`. | — | — | S-2 |
 | S-4 | ☐ `filestore` from topdo's sync server; the dashboard reads through it. Check that R2's ETag is the MD5 of a file written in one `put`. | — | — | S-3 |
 | S-5 | ☐ aidwalk's `auth.ts` replaced by `gate`; its page keeps no token in `localStorage`. | — | — | S-2 |
