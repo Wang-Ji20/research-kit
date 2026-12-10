@@ -8,7 +8,7 @@ Every ticket and its status. **Status markers:** ☐ open, ◐ partly done, ☑ 
 |---|---|---|---|---|
 | K-1 | ☑ Starlight site, fallback build, parity check and gate, built from an earlier project's docs ([design](../design/site-kit.md)). | Claude Code | 2026-11-30 | — |
 | K-2 | ☐ Test the site on the project lead's own machine, in a browser. | Project lead | — | K-1 |
-| K-3 | ☐ Deploy behind the Cloudflare Worker gate. | Project lead | — | K-2 |
+| K-3 | ☑ Deploy research-kit's own docs as site-kit's public example (`gate: false`), at research-kit-docs.jiwangdeutschland.workers.dev. Until then the Worker answered 500: its gate had no `AUTH_TOKEN`. | Claude Code | 2026-12-10 | K-2 |
 | K-9 | ☑ Both builds in one neubrutalist look, light only ([design](../design/site-kit.md#rules)); checked in screenshots of both builds. | Claude Code | 2026-11-30 | K-1 |
 | K-4 | ☑ The kit is TypeScript, compiled into `lib/`; its pages are byte-for-byte the same as before, but for the two browser scripts. | Claude Code | 2026-12-01 | — |
 | K-8 | ☐ Pass the link plugin through `unified({...})` from `@astrojs/markdown-remark`, as Astro 7 asks. | — | — | — |

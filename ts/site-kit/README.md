@@ -4,6 +4,8 @@ A documentation site with progress and results dashboards, built from a project'
 
 It is one part of the `research-kit` package ([`../README.md`](../README.md)): a project installs the package, keeps a site config in its own folder, and builds and hosts its own site with the `site-kit` command. The kit never reads one project from another's folder.
 
+**Example:** research-kit's own `docs/`, built by site-kit as a public site: <https://research-kit-docs.jiwangdeutschland.workers.dev/>. Its config is [`../site.config.mjs`](../site.config.mjs).
+
 It makes the same site two ways:
 
 - **Starlight build** (`.site-kit/dist/`): search, navigation, a table of contents on every page.

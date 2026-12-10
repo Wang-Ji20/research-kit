@@ -9,6 +9,8 @@ export default {
   subtitle: 'Reusable parts',
   // The Cloudflare Worker `site-kit deploy` deploys to.
   worker: 'research-kit-docs',
+  // Public: this site is site-kit's example, at research-kit-docs.jiwangdeutschland.workers.dev.
+  gate: false,
   // Paths below are relative to `root`; `root` is relative to this file.
   root: '..',
   docsDir: 'docs',
