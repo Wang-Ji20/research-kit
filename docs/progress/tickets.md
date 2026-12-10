@@ -50,4 +50,4 @@ Every ticket and its status. **Status markers:** ☐ open, ◐ partly done, ☑ 
 | S-3 | ☑ The dashboard Worker on `gate` (`~/Documents/website/dash`, dash.cimetiere-des-innocents.de). It reads topdo's bucket directly until `filestore` exists. | Claude Code | 2026-12-10 | S-2 |
 | S-4 | ☑ `filestore` from topdo's sync server, with topdo's cases as its tests over three stores; the dashboard reads through it. R2's ETag of a file written in one `put` is its MD5: checked on the `dash` bucket, 0 B to 300 kB. | Claude Code | 2026-12-10 | S-3 |
 | S-5 | ☑ aidwalk's `auth.ts` replaced by `gate`; its page keeps no token in `localStorage`, and its video proxy reads only its own two datasets (aidwalk d02177c). | Claude Code | 2026-12-10 | S-2 |
-| S-6 | ☐ `hf-proxy`; buddy and aidwalk use it, each with a fixed list of repositories. Built for 0.5.0 on 2026-12-10; open until both sites use it and a video seeks in both viewers. | Claude Code | — | S-2 |
+| S-6 | ☑ `hf-proxy` (0.5.0); buddy and aidwalk use it, each with its repositories fixed by the site. Videos seek in both viewers (checked by the project lead). | Claude Code | 2026-12-10 | S-2 |

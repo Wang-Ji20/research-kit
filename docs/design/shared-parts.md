@@ -178,7 +178,7 @@ Each step has one new user, so an interface is changed while it has only one use
 | 2 | The dashboard (a new Worker) on `gate` | the project lead signs in on a phone and a laptop |
 | 3 ☑ | `filestore` from topdo; the dashboard reads through it | topdo's worker tests pass against `fileRoutes()` |
 | 4 ☑ | aidwalk's `auth.ts` replaced by `gate` | aidwalk's page signs in, and its API answers `401` without the token |
-| 5 | `hf-proxy`; buddy and aidwalk use it | a video seeks in both viewers |
+| 5 ☑ | `hf-proxy`; buddy and aidwalk use it | a video seeks in both viewers |
 | 6 ☑ | topdo's worker on `filestore` | topdo's phone and desktop sync once each way |
 
 topdo is a public repository with its own design docs. Step 6 happens only if topdo's maintainer (the project lead) wants it. Until then, topdo's protocol is the reference and filestore's tests use topdo's cases.
