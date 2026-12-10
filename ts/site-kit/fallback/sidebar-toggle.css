@@ -1,0 +1,43 @@
+/*
+ * The fallback's sidebar when the site config says `sidebar: 'toggle'`: as in
+ * adapter/sidebar-toggle.css, a button in the top bar hides and shows it, and the text then
+ * centres in the whole window. Narrow screens show the sidebar above the text (site.css), so
+ * the toggle is not shown there.
+ */
+
+.kit-sidebar-toggle {
+  display: none;
+}
+
+@media (min-width: 48.01rem) {
+  .kit-sidebar-toggle {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    margin-right: 0.75rem;
+    padding: 0;
+    color: var(--kit-ink);
+    background: var(--kit-paper);
+    border: var(--kit-border);
+    box-shadow: var(--kit-shadow-small);
+    cursor: pointer;
+  }
+  .kit-sidebar-toggle:hover,
+  .kit-sidebar-toggle:focus-visible {
+    background: var(--kit-accent-soft);
+  }
+  .kit-sidebar-toggle svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  html[data-kit-sidebar='hidden'] .layout {
+    grid-template-columns: minmax(0, 1fr);
+    background: none;
+  }
+  html[data-kit-sidebar='hidden'] .sidebar {
+    display: none;
+  }
+}

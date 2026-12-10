@@ -1,6 +1,6 @@
 /**
  * Checks that every Starlight class name and element that adapter/theme-starlight.css and
- * adapter/sidebar-auto-hide.css restyle still appears in the Starlight build. Starlight can
+ * adapter/sidebar-toggle.css restyle still appears in the Starlight build. Starlight can
  * rename them in any release; the CSS would then silently stop applying. `site-kit check` runs this after the build.
  *
  * Class names starting with "kit-" are the kit's own and are skipped.
@@ -10,7 +10,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const CSS_FILES = ['./theme-starlight.css', './sidebar-auto-hide.css'].map((name) => fileURLToPath(new URL(name, import.meta.url)));
+const CSS_FILES = ['./theme-starlight.css', './sidebar-toggle.css'].map((name) => fileURLToPath(new URL(name, import.meta.url)));
 
 /** The class names and custom element names the CSS's selectors name. */
 function selectorNames(css: string): { classes: Set<string>; elements: Set<string> } {
@@ -50,7 +50,7 @@ export function checkTheme(dist: string): number {
     ...[...wanted.classes].filter((name) => !built.classes.has(name)).map((name) => `.${name}`),
     ...[...wanted.elements].filter((name) => !built.elements.has(name)),
   ];
-  for (const name of missing) console.error(`theme: ${name} is restyled in adapter/theme-starlight.css or adapter/sidebar-auto-hide.css but not in the build`);
+  for (const name of missing) console.error(`theme: ${name} is restyled in adapter/theme-starlight.css or adapter/sidebar-toggle.css but not in the build`);
   console.log(`theme: ${wanted.classes.size} classes and ${wanted.elements.size} elements restyled, ${missing.length} missing`);
   return missing.length === 0 ? 0 : 1;
 }

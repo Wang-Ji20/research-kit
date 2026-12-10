@@ -13,6 +13,7 @@ import starlight from '@astrojs/starlight';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 import { dashboardsOf, workPaths } from '../shared/config.js';
+import { SIDEBAR_STATE_SCRIPT } from '../shared/sidebar-state.js';
 import { remarkDocLinks } from './remark-doc-links.js';
 import { remarkGlossary } from './remark-glossary.js';
 import { remarkTableFrame } from './remark-table-frame.js';
@@ -67,9 +68,12 @@ export function astroConfigOf(config: SiteConfig): AstroInlineConfig {
   // the page needs no script for it.
   const remarkPlugins = [remarkMath, linkPlugin, remarkTableFrame];
   // The site's look: shared tokens and doc text, then Starlight's own parts restyled, then the
-  // reading aids (shared/reader-ui.ts) and, when the config asks, the sidebar that hides.
+  // reading aids (shared/reader-ui.ts) and, when the config asks, the sidebar's toggle.
   const customCss = [kitFile('shared/theme.css'), kitFile('adapter/theme-starlight.css'), KATEX_CSS, kitFile('shared/reader.css')];
-  if (config.sidebar === 'auto-hide') customCss.push(kitFile('adapter/sidebar-auto-hide.css'));
+  const hasToggle = config.sidebar === 'toggle';
+  if (hasToggle) customCss.push(kitFile('adapter/sidebar-toggle.css'));
+  // The toggle's last choice is restored in the head, before the page is drawn.
+  const head = hasToggle ? [{ tag: 'script' as const, content: SIDEBAR_STATE_SCRIPT }] : [];
   if (config.glossary !== null) {
     // Runs after the link plugin, so the term links it adds are not resolved again.
     const glossaryOptions = { contentDir, byContent: index.byContent, glossaryPath: config.glossary, entries: index.glossary, termsByDoc: index.termsByDoc };
@@ -94,6 +98,7 @@ export function astroConfigOf(config: SiteConfig): AstroInlineConfig {
         title: config.title,
         sidebar,
         customCss,
+        head,
         // Code blocks as in the fallback: a dark block with no editor or terminal frame. The dark
         // syntax theme keeps the colours readable on the dark background theme.css gives code.
         expressiveCode: { themes: ['github-dark'], defaultProps: { frame: 'none' } },

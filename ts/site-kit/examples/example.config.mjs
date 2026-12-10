@@ -10,8 +10,8 @@ export default {
   worker: 'example-docs',
   // true (the default): every page needs the access token. false: the site is public.
   gate: true,
-  // 'fixed' (the default): the sidebar always shows. 'auto-hide': it slides in from the left edge.
-  sidebar: 'auto-hide',
+  // 'fixed' (the default): the sidebar always shows. 'toggle': a header button hides and shows it.
+  sidebar: 'toggle',
   docsDir: 'docs',
   // The glossary doc, relative to docsDir: each term links to its entry at its first use on the site.
   glossary: 'glossary.md',

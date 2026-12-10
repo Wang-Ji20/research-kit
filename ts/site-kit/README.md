@@ -72,7 +72,7 @@ A project keeps one config file in its own repository, `site.config.mjs` in its 
 | `worker` | The name of the project's Cloudflare Worker, for `site-kit deploy` | none: no deploy |
 | `gate` | `true`: every page, picture and the search index need the token. `false`: the site is public | `true` |
 | `logo` | A picture before the name in the header, relative to `root`; served at `/_kit/logo.<extension>` | none |
-| `sidebar` | `'fixed'`: the sidebar always shows on wide screens. `'auto-hide'`: it waits at the left edge and slides in under the pointer, so the text gets the full width | `'fixed'` |
+| `sidebar` | `'fixed'`: the sidebar always shows on wide screens. `'toggle'`: a button in the header hides and shows it, and the browser remembers the choice; hidden, the text centres in the whole window | `'fixed'` |
 | `root` | The project folder, relative to the config file | the config file's folder |
 | `docsDir` | The docs folder, relative to `root` | `docs` |
 | `unserved` | Folders inside `docsDir` to leave out | none |

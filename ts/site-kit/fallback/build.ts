@@ -19,6 +19,7 @@ import { createSlugger } from '../core/slug.js';
 import { linkedFromHtml, pageHeadHtml, siteTitleHtml } from '../shared/chrome.js';
 import { progressHtml, resultsHtml } from '../shared/dashboards.js';
 import { readDocs } from '../shared/docs-source.js';
+import { SIDEBAR_STATE_SCRIPT } from '../shared/sidebar-state.js';
 import { escapeHtml, unescapeHtml } from '../shared/inline.js';
 import { ASSET_PREFIX, KIT_PREFIX, docUrl, logoUrl, routeUrl, urlOf } from '../shared/urls.js';
 import { Marked } from './vendor/marked.js';
@@ -126,7 +127,11 @@ function navHtml(config: SiteConfig, sidebar: SidebarEntry[], titles: Record<str
 
 function pageHtml(config: SiteConfig, { title, body, nav, head, foot = '', script = '' }: Page): string {
   const scriptTag = script === '' ? '' : `<script type="module" src="${script}"></script>`;
-  const sidebarCss = config.sidebar === 'auto-hide' ? `<link rel="stylesheet" href="${KIT_PREFIX}sidebar-auto-hide.css">\n` : '';
+  const hasToggle = config.sidebar === 'toggle';
+  // The toggle: its CSS, its last choice restored before the page is drawn, and its button.
+  const sidebarHead = hasToggle
+    ? `<link rel="stylesheet" href="${KIT_PREFIX}sidebar-toggle.css">\n<script>${SIDEBAR_STATE_SCRIPT}</script>\n<script type="module" src="${KIT_PREFIX}sidebar-ui.js"></script>\n`
+    : '';
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -137,7 +142,7 @@ function pageHtml(config: SiteConfig, { title, body, nav, head, foot = '', scrip
 <link rel="stylesheet" href="${KIT_PREFIX}site.css">
 <link rel="stylesheet" href="${KIT_PREFIX}viz.css">
 <link rel="stylesheet" href="${KIT_PREFIX}reader.css">
-${sidebarCss}</head>
+${sidebarHead}</head>
 <body>
 <header class="topbar">${siteTitleHtml(config)}</header>
 <div class="layout">
@@ -182,7 +187,9 @@ export function buildPlain(config: SiteConfig): void {
   copyInto(out, join(KIT, 'shared/board-ui.js'), `${KIT_PREFIX}board-ui.js`);
   copyInto(out, join(KIT, 'shared/reader-ui.js'), `${KIT_PREFIX}reader-ui.js`);
   copyInto(out, join(KIT, 'shared/reader.css'), `${KIT_PREFIX}reader.css`);
-  copyInto(out, join(KIT, 'fallback/sidebar-auto-hide.css'), `${KIT_PREFIX}sidebar-auto-hide.css`);
+  copyInto(out, join(KIT, 'fallback/sidebar-toggle.css'), `${KIT_PREFIX}sidebar-toggle.css`);
+  copyInto(out, join(KIT, 'shared/sidebar-ui.js'), `${KIT_PREFIX}sidebar-ui.js`);
+  copyInto(out, join(KIT, 'shared/sidebar-state.js'), `${KIT_PREFIX}sidebar-state.js`);
   if (config.logo !== null) {
     const logo = logoUrl(config.logo);
     copyInto(out, config.logo, logo);

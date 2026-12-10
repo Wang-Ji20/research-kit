@@ -28,9 +28,9 @@ export type ResultsConfig = {
   max: number;
 };
 
-/** How the sidebar sits on wide screens: always shown, or hidden until the pointer reaches the left edge. */
-export type SidebarMode = 'fixed' | 'auto-hide';
-const SIDEBAR_MODES: SidebarMode[] = ['fixed', 'auto-hide'];
+/** The sidebar on wide screens: always shown, or with a header button that hides and shows it. */
+export type SidebarMode = 'fixed' | 'toggle';
+const SIDEBAR_MODES: SidebarMode[] = ['fixed', 'toggle'];
 
 /** The config file as a project writes it. */
 export type SiteConfigFile = {
