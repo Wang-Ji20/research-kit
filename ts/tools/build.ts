@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 const KIT = fileURLToPath(new URL('..', import.meta.url));
 const LIB = join(KIT, 'lib');
 // One folder per part; site-kit's layers sit inside site-kit/.
-const FOLDERS = ['gate', 'serve', 'site-kit'];
+const FOLDERS = ['gate', 'serve', 'filestore', 'site-kit'];
 // tsc writes these; everything else in FOLDERS is copied as it is, but for local state such as
 // wrangler's .wrangler/ folder.
 const COMPILED = /\.ts$/;

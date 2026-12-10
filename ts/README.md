@@ -6,6 +6,7 @@ One package, `research-kit`, holds every TypeScript part. A project installs it 
 |---|---|---|
 | [gate](gate/README.md) | `import { gate } from 'research-kit/gate'` | The login in front of a site or an app: one shared token, a cookie for browsers, `Authorization: Bearer` for scripts |
 | [serve](serve/README.md) | `import { serveHandler, staticFiles } from 'research-kit/serve'` | Runs any Web handler, such as a Worker's `fetch`, as a plain Node server |
+| [filestore](filestore/README.md) | `import { fileRoutes, r2Store } from 'research-kit/filestore'` | Named text files with versions, synced between devices without overwriting each other's edits; in R2 or, with `research-kit/filestore/folder`, a folder |
 | [site-kit](site-kit/README.md) | the `site-kit` command | A docs site with dashboards from a project's `docs/`, gated or public |
 
 ## Install
@@ -24,7 +25,7 @@ The package installs Astro and Starlight for site-kit even when a project uses o
 
 ## Work on the package
 
-Node runs TypeScript only outside `node_modules/`, so the package runs from `lib/`, which `tools/build.ts` writes: tsc compiles the `.ts` files (and writes `.d.ts` files for `gate` and `serve`, see `tsconfig.types.json`), then the script copies the `.astro`, CSS and vendored files beside them, one folder per part. Every script below compiles first.
+Node runs TypeScript only outside `node_modules/`, so the package runs from `lib/`, which `tools/build.ts` writes: tsc compiles the `.ts` files (and writes `.d.ts` files for `gate`, `serve` and `filestore`, see `tsconfig.types.json`), then the script copies the `.astro`, CSS and vendored files beside them, one folder per part. Every script below compiles first.
 
 In this folder, `pnpm install`, then:
 
@@ -35,7 +36,7 @@ In this folder, `pnpm install`, then:
 | `pnpm run check` | `site-kit check` on research-kit's own docs (`site.config.mjs` here) |
 | `pnpm run dev`, `preview`, `serve` | The same site-kit commands on research-kit's own docs |
 
-**The parts stay apart.** A part imports another only through that part's entry file, `<part>/<part>.ts`; `gate` imports nothing, `serve` only Node. `tools/parts.test.ts` checks this, so a part can still move into a package of its own.
+**The parts stay apart.** A part imports another only through that part's entry file, `<part>/<part>.ts`; `gate` imports nothing, `serve` only Node, `filestore` only Node in its folder store (`folder.ts`). `tools/parts.test.ts` checks this, so a part can still move into a package of its own.
 
 ## Release
 

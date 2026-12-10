@@ -16,6 +16,6 @@
     "resolveJsonModule": true,
     "skipLibCheck": true
   },
-  "include": ["gate", "serve", "site-kit"],
+  "include": ["gate", "serve", "filestore", "site-kit"],
   "exclude": ["site-kit/examples"]
 }

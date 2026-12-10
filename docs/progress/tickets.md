@@ -48,6 +48,6 @@ Every ticket and its status. **Status markers:** ☐ open, ◐ partly done, ☑ 
 | S-1 | ☑ One `research-kit` package with entry points; `gate` and `serve` out of site-kit; site-kit's `gate` field for public sites ([design](../design/shared-parts.md)). | Claude Code | 2026-12-10 | — |
 | S-2 | ☑ Publish `research-kit` to npm by trusted publishing (0.3.0 with a token, 0.3.2 without; 0.3.1 was refused until the trusted publisher allowed direct publishing) and move buddy to it (`research-kit/gate`, new `gate()` options); buddy deployed on 0.3.2. | Project lead | 2026-12-10 | S-1 |
 | S-3 | ☑ The dashboard Worker on `gate` (`~/Documents/website/dash`, dash.cimetiere-des-innocents.de). It reads topdo's bucket directly until `filestore` exists. | Claude Code | 2026-12-10 | S-2 |
-| S-4 | ☐ `filestore` from topdo's sync server; the dashboard reads through it. Check that R2's ETag is the MD5 of a file written in one `put`. | — | — | S-3 |
+| S-4 | ☑ `filestore` from topdo's sync server, with topdo's cases as its tests over three stores; the dashboard reads through it. R2's ETag of a file written in one `put` is its MD5: checked on the `dash` bucket, 0 B to 300 kB. | Claude Code | 2026-12-10 | S-3 |
 | S-5 | ☑ aidwalk's `auth.ts` replaced by `gate`; its page keeps no token in `localStorage`, and its video proxy reads only its own two datasets (aidwalk d02177c). | Claude Code | 2026-12-10 | S-2 |
 | S-6 | ☐ `hf-proxy`; buddy and aidwalk use it, each with a fixed list of repositories. | — | — | S-2 |

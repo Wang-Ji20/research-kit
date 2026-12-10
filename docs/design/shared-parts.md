@@ -1,6 +1,6 @@
 # Shared parts: gate, serve, filestore and hf-proxy
 
-*Status: Decided, 2026-12-10. Built: `ts/gate/`, `ts/serve/`, site-kit's `gate` field and the one package (step 1). Planned: `filestore`, `hf-proxy`. Extends [`site-kit.md`](site-kit.md).*
+*Status: Decided, 2026-12-10. Built: `ts/gate/`, `ts/serve/`, `ts/filestore/`, site-kit's `gate` field and the one package. Planned: `hf-proxy`. Extends [`site-kit.md`](site-kit.md).*
 
 research-kit becomes the one place for parts that the project lead's sites share, research or not. It gains four parts under `ts/`, next to site-kit: **gate** (the login), **serve** (runs a site on plain Node), **filestore** (named text files with versions) and **hf-proxy** (a private Hugging Face repository, read through the server). site-kit can now build a site without the gate.
 
@@ -101,9 +101,9 @@ The protocol is topdo's ([topdo `docs/design/sync.md`](https://github.com/Wang-J
 
 Only the store's own conditional write is atomic. `r2Store` uses R2's `onlyIf`. `folderStore` serialises the writes to one file inside its one process; two processes on one folder are not supported.
 
-**Versions match across stores.** R2's ETag of a file written in one `put` is the MD5 of its bytes. `folderStore` uses the same MD5, so files copied from the bucket to a folder keep their versions, and no device has to download again after a move. This must be checked against a real bucket before the package is released. If it does not hold, each store says that its versions are its own.
+**Versions match across stores.** R2's ETag of a file written in one `put` is the MD5 of its bytes. `folderStore` uses the same MD5, so files copied from the bucket to a folder keep their versions, and no device has to download again after a move. Checked 2026-12-10 against the `dash` bucket through `wrangler dev` with a remote binding: `put` and `head` gave the MD5 for files of 0 B, 9 B, 21 B (UTF-8) and 300 kB. A multipart upload gets another ETag; filestore never makes one.
 
-filestore leaves the login to the site. topdo keeps its own bearer check: its clients are apps, not browsers, and need no login form. The dashboard puts `gate()` in front.
+filestore leaves the login to the site: put `gate()` in front. topdo's apps send `Authorization: Bearer`, which the gate accepts; its web page signs in once and keeps no token. `folderStore()` has its own entry point, `research-kit/filestore/folder`, so a Worker importing `research-kit/filestore` carries no Node imports.
 
 ### hf-proxy
 
@@ -176,8 +176,8 @@ Each step has one new user, so an interface is changed while it has only one use
 |---|---|---|
 | 1 ☑ | One package with entry points; `gate` and `serve` out of site-kit; site-kit's `gate` field | Done 2026-12-10: 30 tests and `check` pass; a copy of buddy built 34 pages from the packed package and passed `wrangler deploy --dry-run`. Moving buddy itself waits for `research-kit` 0.3.0 on npm |
 | 2 | The dashboard (a new Worker) on `gate` | the project lead signs in on a phone and a laptop |
-| 3 | `filestore` from topdo; the dashboard reads through it | topdo's worker tests pass against `fileRoutes()` |
-| 4 | aidwalk's `auth.ts` replaced by `gate` | aidwalk's page signs in, and its API answers `401` without the token |
+| 3 ☑ | `filestore` from topdo; the dashboard reads through it | topdo's worker tests pass against `fileRoutes()` |
+| 4 ☑ | aidwalk's `auth.ts` replaced by `gate` | aidwalk's page signs in, and its API answers `401` without the token |
 | 5 | `hf-proxy`; buddy and aidwalk use it | a video seeks in both viewers |
 | 6 | topdo's worker on `filestore` | topdo's phone and desktop sync once each way |
 
@@ -201,7 +201,6 @@ topdo is a public repository with its own design docs. Step 6 happens only if to
 - One shared token per site. A lost phone means a new token for every device. Tokens per device, or passkeys, would go in `gate` and change no site.
 - No rate limit on login attempts. Use a long random token.
 - `folderStore` is for one process. Two servers on one folder can both win a write.
-- The MD5 rule for versions is not yet checked against R2 (see filestore).
 
 ## Later
 

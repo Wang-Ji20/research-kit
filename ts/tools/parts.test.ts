@@ -3,7 +3,8 @@
  * (docs/design/shared-parts.md, "Packaging"):
  *
  * - a part imports another part only through that part's entry file, `<part>/<part>.ts`;
- * - gate imports nothing outside itself; serve imports only Node; nothing imports site-kit.
+ * - gate imports nothing outside itself; serve imports only Node; filestore imports nothing but
+ *   in its Node store, folder.ts; nothing imports site-kit.
  *
  * Runs on the TypeScript sources, so it needs no build: `node --test tools/parts.test.ts`.
  */
@@ -15,15 +16,18 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const PARTS = ['gate', 'serve', 'site-kit'];
+const PARTS = ['gate', 'serve', 'filestore', 'site-kit'];
 // Which parts each part may import, through their entry files.
-const ALLOWED: Record<string, string[]> = { gate: [], serve: [], 'site-kit': ['gate', 'serve'] };
+const ALLOWED: Record<string, string[]> = { gate: [], serve: [], filestore: [], 'site-kit': ['gate', 'serve'] };
 // Packages a part may import by name. Tests may also use node:test and node:assert.
 const PACKAGES: Record<string, RegExp> = {
   gate: /^node:(test|assert\/strict|assert)$/,
   serve: /^node:/,
+  filestore: /^node:(test|assert\/strict|assert)$/,
   'site-kit': /./,
 };
+// Files that may import Node though their part may not: filestore's own Node store and the tests.
+const NODE_FILES = /^filestore[/\\](folder\.ts|.*\.test\.ts)$/;
 const IMPORT = /(?:\bfrom\s+|\bimport\s*\(\s*|^\s*import\s+)['"]([^'"]+)['"]/gm;
 
 function sourcesOf(folder: string): string[] {
@@ -54,6 +58,7 @@ function problemsIn(file: string): string[] {
     const specifier = match[1];
     const where = `${relative(ROOT, file)} imports ${specifier}`;
     if (!specifier.startsWith('.')) {
+      if (NODE_FILES.test(relative(ROOT, file)) && specifier.startsWith('node:')) continue;
       if (!PACKAGES[part].test(specifier)) problems.push(`${where}: ${part} may not import packages`);
       continue;
     }
