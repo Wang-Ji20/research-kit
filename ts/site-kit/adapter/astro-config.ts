@@ -66,6 +66,10 @@ export function astroConfigOf(config: SiteConfig): AstroInlineConfig {
   // remark-math reads $…$ and $$…$$ as math; rehype-katex renders it to HTML at build time, so
   // the page needs no script for it.
   const remarkPlugins = [remarkMath, linkPlugin, remarkTableFrame];
+  // The site's look: shared tokens and doc text, then Starlight's own parts restyled, then the
+  // reading aids (shared/reader-ui.ts) and, when the config asks, the sidebar that hides.
+  const customCss = [kitFile('shared/theme.css'), kitFile('adapter/theme-starlight.css'), KATEX_CSS, kitFile('shared/reader.css')];
+  if (config.sidebar === 'auto-hide') customCss.push(kitFile('adapter/sidebar-auto-hide.css'));
   if (config.glossary !== null) {
     // Runs after the link plugin, so the term links it adds are not resolved again.
     const glossaryOptions = { contentDir, byContent: index.byContent, glossaryPath: config.glossary, entries: index.glossary, termsByDoc: index.termsByDoc };
@@ -89,8 +93,7 @@ export function astroConfigOf(config: SiteConfig): AstroInlineConfig {
       starlight({
         title: config.title,
         sidebar,
-        // The site's look: shared tokens and doc text, then Starlight's own parts restyled.
-        customCss: [kitFile('shared/theme.css'), kitFile('adapter/theme-starlight.css'), KATEX_CSS],
+        customCss,
         // Code blocks as in the fallback: a dark block with no editor or terminal frame. The dark
         // syntax theme keeps the colours readable on the dark background theme.css gives code.
         expressiveCode: { themes: ['github-dark'], defaultProps: { frame: 'none' } },

@@ -28,6 +28,10 @@ export type ResultsConfig = {
   max: number;
 };
 
+/** How the sidebar sits on wide screens: always shown, or hidden until the pointer reaches the left edge. */
+export type SidebarMode = 'fixed' | 'auto-hide';
+const SIDEBAR_MODES: SidebarMode[] = ['fixed', 'auto-hide'];
+
 /** The config file as a project writes it. */
 export type SiteConfigFile = {
   title: string;
@@ -35,6 +39,7 @@ export type SiteConfigFile = {
   worker?: string;
   gate?: boolean;
   logo?: string;
+  sidebar?: SidebarMode;
   root?: string;
   docsDir?: string;
   unserved?: string[];
@@ -51,6 +56,7 @@ export type SiteConfig = {
   worker: string | null;
   gate: boolean;
   logo: string | null;
+  sidebar: SidebarMode;
   root: string;
   docsDir: string;
   work: string;
@@ -68,6 +74,9 @@ export type Dashboard =
 function normalize(raw: SiteConfigFile, configPath: string): SiteConfig {
   const configDir = dirname(configPath);
   const root = resolve(configDir, raw.root ?? '.');
+  const sidebar = raw.sidebar ?? 'fixed';
+  // A misspelt mode would otherwise give the default without a word.
+  if (!SIDEBAR_MODES.includes(sidebar)) throw new Error(`site config: sidebar must be ${SIDEBAR_MODES.join(' or ')}, not ${String(sidebar)}`);
   const results = raw.results === undefined ? null : {
     file: resolve(root, raw.results.file),
     columns: raw.results.columns ?? null,
@@ -82,6 +91,7 @@ function normalize(raw: SiteConfigFile, configPath: string): SiteConfig {
     // True unless the config says false: a config that forgets the field keeps its docs private.
     gate: raw.gate ?? true,
     logo: raw.logo === undefined ? null : resolve(root, raw.logo),
+    sidebar,
     root,
     docsDir: resolve(root, raw.docsDir ?? 'docs'),
     work: resolve(configDir, '.site-kit'),

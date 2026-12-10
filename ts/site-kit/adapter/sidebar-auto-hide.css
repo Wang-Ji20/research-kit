@@ -1,0 +1,23 @@
+/*
+ * Starlight's sidebar when the site config says `sidebar: 'auto-hide'`: on screens wide enough
+ * for a sidebar, it waits off screen with a thin strip showing at the left edge, and slides in
+ * while the pointer is on it or a link in it has keyboard focus. The text then uses the full
+ * width. Narrow screens keep Starlight's menu button.
+ */
+
+@media (min-width: 50rem) {
+  html[data-has-sidebar] {
+    --sl-content-inline-start: 0rem;
+  }
+  .sidebar-pane {
+    transform: translateX(calc(-100% + 0.6rem));
+    /* A short delay before it hides, so a pointer that slips off it for a moment keeps it. */
+    transition: transform 0.15s ease 0.3s, box-shadow 0.15s ease 0.3s;
+  }
+  .sidebar-pane:hover,
+  .sidebar-pane:focus-within {
+    transform: none;
+    transition-delay: 0s;
+    box-shadow: var(--kit-shadow-large);
+  }
+}

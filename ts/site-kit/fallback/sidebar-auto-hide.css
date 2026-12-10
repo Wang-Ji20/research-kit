@@ -1,0 +1,33 @@
+/*
+ * The fallback's sidebar when the site config says `sidebar: 'auto-hide'`: as in
+ * adapter/sidebar-auto-hide.css, it waits off screen with a thin strip at the left edge and
+ * slides in while the pointer is on it or a link in it has keyboard focus. Narrow screens keep
+ * the sidebar above the text (site.css).
+ */
+
+@media (min-width: 48.01rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    background: none;
+  }
+  .sidebar {
+    position: fixed;
+    z-index: 20;
+    top: 3.3rem;
+    bottom: 0;
+    left: 0;
+    width: 17rem;
+    max-height: none;
+    margin-right: 0;
+    background: var(--kit-sidebar);
+    border-right: var(--kit-border-heavy);
+    transform: translateX(calc(-100% + 0.6rem));
+    transition: transform 0.15s ease 0.3s, box-shadow 0.15s ease 0.3s;
+  }
+  .sidebar:hover,
+  .sidebar:focus-within {
+    transform: none;
+    transition-delay: 0s;
+    box-shadow: var(--kit-shadow-large);
+  }
+}

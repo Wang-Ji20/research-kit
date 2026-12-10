@@ -1,6 +1,7 @@
 ---
 /**
  * Wraps Starlight's Footer: the docs that link to this page come first, as in the fallback.
+ * It also loads the reading aids (shared/reader-ui.ts), since every page has a footer.
  */
 import Default from '@astrojs/starlight/components/Footer.astro';
 import index from 'site-kit:generated/docs-index.json';
@@ -16,3 +17,7 @@ const html = linkedFromHtml(fromPaths, index.titles);
 
 <Fragment set:html={html} />
 <Default {...Astro.props} />
+
+<script>
+  import '../../shared/reader-ui.js';
+</script>

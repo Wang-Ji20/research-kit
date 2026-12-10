@@ -1,0 +1,50 @@
+/*
+ * The reading aids of shared/reader-ui.ts, in both renderers: the popover that previews a place
+ * on the same page, and the full-size view of a picture. Colours come from shared/theme.css.
+ */
+
+.kit-reader img { cursor: zoom-in; }
+.kit-reader a img { cursor: pointer; }
+
+.kit-preview {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  width: min(36rem, calc(100vw - 1rem));
+  max-height: min(60vh, 32rem);
+  overflow: auto;
+  padding: 0.75rem 1rem;
+  background: var(--kit-paper);
+  color: var(--kit-text);
+  border: var(--kit-border-heavy);
+  box-shadow: var(--kit-shadow-large);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.kit-preview[hidden] { display: none; }
+.kit-preview > :first-child { margin-top: 0; }
+.kit-preview > :last-child { margin-bottom: 0; }
+.kit-preview > * + * { margin-top: 0.5rem; }
+/* A preview of a list item shows the item, not a one-item list. */
+.kit-preview > li { list-style: none; }
+.kit-preview img { max-width: 100%; height: auto; cursor: zoom-in; }
+.kit-preview table { font-size: 0.8rem; }
+
+.kit-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  display: grid;
+  place-items: center;
+  padding: 2vmin;
+  background: rgb(0 0 0 / 0.75);
+  cursor: zoom-out;
+}
+.kit-zoom[hidden] { display: none; }
+.kit-zoom img {
+  max-width: 96vw;
+  max-height: 96vh;
+  object-fit: contain;
+  /* Transparent figures (SVG plots) need a page behind them. */
+  background: white;
+}

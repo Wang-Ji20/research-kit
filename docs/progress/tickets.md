@@ -38,6 +38,7 @@ Every ticket and its status. **Status markers:** ☐ open, ◐ partly done, ☑ 
 | K-26 | ☑ site-kit sidebar: nested groups inside a folder group; checked in both builds' HTML. | Claude Code | 2026-12-01 | K-25 |
 | K-27 | ☐ site-kit evidence: render a spec rule's test cases from an evidence JSON, and check rule IDs. | — | — | K-25 |
 | K-28 | ☐ site-kit runner: run a runnable spec rule's test cases in the browser through Pyodide, with an import check. | — | — | K-27 |
+| K-30 | ☑ site-kit reading aids: a link to a place on the same page previews it on hover, a picture opens full size on click, and `sidebar: 'auto-hide'` hides the sidebar at the left edge; checked in both builds' HTML with jsdom on the vault's FAR page (references, figures, tables, equations, footnotes, headings). | Claude Code | 2026-12-10 | — |
 | K-29 | ☐ site-kit experiments: facts from `experiments.toml` under each record, an experiments dashboard, and a check on cited IDs. | — | — | K-25 |
 | K-7 | ☐ A copier template for new projects: `AGENTS.md`, `docs/`, site config. | — | — | K-5, K-6, K-25 |
 

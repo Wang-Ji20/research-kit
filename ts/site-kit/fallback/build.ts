@@ -126,6 +126,7 @@ function navHtml(config: SiteConfig, sidebar: SidebarEntry[], titles: Record<str
 
 function pageHtml(config: SiteConfig, { title, body, nav, head, foot = '', script = '' }: Page): string {
   const scriptTag = script === '' ? '' : `<script type="module" src="${script}"></script>`;
+  const sidebarCss = config.sidebar === 'auto-hide' ? `<link rel="stylesheet" href="${KIT_PREFIX}sidebar-auto-hide.css">\n` : '';
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -135,7 +136,8 @@ function pageHtml(config: SiteConfig, { title, body, nav, head, foot = '', scrip
 <link rel="stylesheet" href="${KIT_PREFIX}theme.css">
 <link rel="stylesheet" href="${KIT_PREFIX}site.css">
 <link rel="stylesheet" href="${KIT_PREFIX}viz.css">
-</head>
+<link rel="stylesheet" href="${KIT_PREFIX}reader.css">
+${sidebarCss}</head>
 <body>
 <header class="topbar">${siteTitleHtml(config)}</header>
 <div class="layout">
@@ -178,6 +180,9 @@ export function buildPlain(config: SiteConfig): void {
   copyInto(out, join(KIT, 'shared/viz.css'), `${KIT_PREFIX}viz.css`);
   copyInto(out, join(KIT, 'shared/chart-ui.js'), `${KIT_PREFIX}chart-ui.js`);
   copyInto(out, join(KIT, 'shared/board-ui.js'), `${KIT_PREFIX}board-ui.js`);
+  copyInto(out, join(KIT, 'shared/reader-ui.js'), `${KIT_PREFIX}reader-ui.js`);
+  copyInto(out, join(KIT, 'shared/reader.css'), `${KIT_PREFIX}reader.css`);
+  copyInto(out, join(KIT, 'fallback/sidebar-auto-hide.css'), `${KIT_PREFIX}sidebar-auto-hide.css`);
   if (config.logo !== null) {
     const logo = logoUrl(config.logo);
     copyInto(out, config.logo, logo);
@@ -191,7 +196,8 @@ export function buildPlain(config: SiteConfig): void {
     const crumbs = breadcrumbsOf(sidebar, doc.path);
     const head = pageHeadHtml(crumbs, doc.title, doc.date);
     const foot = linkedFromHtml(backlinks[doc.path] ?? [], titles);
-    writePage(out, route, pageHtml(config, { title: doc.title, body, nav, head, foot }));
+    const script = `${KIT_PREFIX}reader-ui.js`;
+    writePage(out, route, pageHtml(config, { title: doc.title, body, nav, head, foot, script }));
   }
   for (const page of dashboards) {
     const dashboard = page.kind === 'results' ? resultsHtml(page.results) : progressHtml(config, page.progress, files, parseToml);
