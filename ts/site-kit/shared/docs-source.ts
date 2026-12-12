@@ -1,15 +1,18 @@
 /**
  * Reading the project's docs/ folder, for both renderers: which files it serves, and each doc's
- * title, body (without its "# " heading) and last commit date.
+ * title, body (without its "# " heading, with its Evidence lines replaced by evidence tables) and
+ * last commit date.
  */
 
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { withEvidence } from '../core/evidence.js';
 import { parseGlossary } from '../core/glossary.js';
 import { backlinksFrom, docTitle } from '../core/links.js';
 import { sidebarFrom } from '../core/sidebar.js';
 import { termsByDoc } from './glossary-uses.js';
+import type { EvidenceFile } from '../core/evidence.js';
 import type { GlossaryEntry } from '../core/glossary.js';
 import type { SidebarEntry } from '../core/sidebar.js';
 import type { SiteConfig } from './config.js';
@@ -49,10 +52,18 @@ function lastCommitDate(config: SiteConfig, path: string): string {
   }
 }
 
-export function readDoc(config: SiteConfig, path: string): Doc {
+/** The evidence file the config names, or null when it names none. */
+export function readEvidence(config: SiteConfig): EvidenceFile | null {
+  if (config.evidence === null) return null;
+  const text = readFileSync(config.evidence, 'utf8');
+  return JSON.parse(text);
+}
+
+export function readDoc(config: SiteConfig, path: string, evidence: EvidenceFile | null): Doc {
   const markdown = readFileSync(join(config.docsDir, path), 'utf8');
   const title = docTitle(markdown, path);
-  const body = markdown.replace(/^# .+\n/m, '');
+  const text = markdown.replace(/^# .+\n/m, '');
+  const body = evidence === null ? text : withEvidence(text, evidence);
   const date = lastCommitDate(config, path);
   return { path, title, body, date };
 }
@@ -64,7 +75,8 @@ export function readDoc(config: SiteConfig, path: string): Doc {
 export function readDocs(config: SiteConfig): DocsSource {
   const paths = listDocFiles(config);
   const docPaths = paths.filter((path) => path.endsWith('.md'));
-  const docs = docPaths.map((path) => readDoc(config, path));
+  const evidence = readEvidence(config);
+  const docs = docPaths.map((path) => readDoc(config, path, evidence));
   const titles = Object.fromEntries(docs.map((doc) => [doc.path, doc.title]));
   const files = new Set(docPaths);
   const readme = readFileSync(join(config.docsDir, 'README.md'), 'utf8');

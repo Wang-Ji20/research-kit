@@ -9,9 +9,13 @@
  * `serve` need nothing but Node and the kit's own files. README.md lists every command.
  */
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { ruleIdProblems } from './core/evidence.js';
 import { DEFAULT_CONFIG, loadConfig, workPaths } from './shared/config.js';
 import { buildPlain } from './fallback/build.js';
+import { listDocFiles, readEvidence } from './shared/docs-source.js';
 import { checkParity } from './fallback/parity.js';
 import { gate } from '../gate/gate.js';
 import { serveHandler, staticFiles } from '../serve/serve.js';
@@ -52,6 +56,20 @@ async function buildStarlight(config: SiteConfig): Promise<number> {
   return 0;
 }
 
+/** The spec's rule IDs against the tests' (core/evidence.ts); 0 when they agree or there is no evidence file. */
+function checkEvidence(config: SiteConfig): number {
+  const evidence = readEvidence(config);
+  if (evidence === null) return 0;
+  const paths = listDocFiles(config);
+  const docPaths = paths.filter((path) => path.endsWith('.md'));
+  const texts = docPaths.map((path) => readFileSync(join(config.docsDir, path), 'utf8'));
+  const bodies = Object.fromEntries(docPaths.map((path, i) => [path, texts[i]]));
+  const problems = ruleIdProblems(bodies, evidence);
+  for (const problem of problems) console.error(`evidence: ${problem}`);
+  if (problems.length === 0) console.log(`evidence: ${evidence.cases.length} cases agree with the spec`);
+  return problems.length === 0 ? 0 : 1;
+}
+
 async function check(config: SiteConfig): Promise<number> {
   const paths = workPaths(config);
   await buildStarlight(config);
@@ -59,7 +77,8 @@ async function check(config: SiteConfig): Promise<number> {
   const { checkTheme } = await import('./adapter/theme-check.js');
   const parity = checkParity(paths.dist, paths.distPlain);
   const theme = checkTheme(paths.dist);
-  return parity === 0 && theme === 0 ? 0 : 1;
+  const evidence = checkEvidence(config);
+  return parity === 0 && theme === 0 && evidence === 0 ? 0 : 1;
 }
 
 async function dev(config: SiteConfig): Promise<number> {

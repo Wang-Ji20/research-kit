@@ -51,7 +51,7 @@ Run each as `site-kit <command>` in the project folder. Each reads `site.config.
 |---|---|
 | `build` | Starlight site into `.site-kit/dist/` |
 | `build-plain` | Fallback site into `.site-kit/dist-plain/` |
-| `check` | Both builds, then `fallback/parity.ts` (same pages at the same addresses, no broken links) and `adapter/theme-check.ts` (every Starlight class the theme restyles still exists) |
+| `check` | Both builds, then `fallback/parity.ts` (same pages at the same addresses, no broken links), `adapter/theme-check.ts` (every Starlight class the theme restyles still exists) and, with `evidence`, the spec's rule IDs against the tests' |
 | `dev` | Starlight dev server with live reload, no gate. Search is empty here: Starlight's search index is made only by a build |
 | `preview` | Starlight build, then serves it on port 4321, or the next free port, with search and without the gate. Stop it with Ctrl-C |
 | `serve`, `serve-plain` | Either build on port 8787 (`--port` for another): behind the gate, which needs `AUTH_TOKEN`, or public with `gate: false` |
@@ -84,10 +84,11 @@ A project keeps one config file in its own repository, `site.config.mjs` in its 
 | `results.referenceGroups` | Row groups drawn as reference lines, such as chance | none |
 | `results.tableOnlyRows` | Rows shown in the table but not charted | none |
 | `results.max` | The value at the right end of the axis | 100 |
+| `evidence` | The spec evidence JSON the project's test run writes, relative to `root`. Each line `Evidence: [RULE-1](test file)` in a doc becomes a table of that rule's test cases, with inputs and results; `check` fails on an Evidence line no test marks, or a rule a test marks that no doc's heading defines. Format in `core/evidence.ts` | none: Evidence lines stay links |
 
 The docs folder needs a `README.md`: the sidebar follows the order it links pages in, and a linked folder `README.md` becomes a sidebar group of that folder. Inside a group come the folder's README, its other docs sorted, then each subfolder as a nested group, sorted by name. A nested group takes its README's title, or the folder's name when it has none; breadcrumbs pass through every group that has a README.
 
-The file formats the kit reads are documented in `core/board.ts` (tickets and modules), `core/results.ts` (result tables) and `core/glossary.ts` (glossary entries: a bold term starting a table row or a paragraph).
+The file formats the kit reads are documented in `core/board.ts` (tickets and modules), `core/results.ts` (result tables) `core/glossary.ts` (glossary entries: a bold term starting a table row or a paragraph) and `core/evidence.ts` (spec rule headings, Evidence lines and the evidence JSON).
 
 ## Host the site
 

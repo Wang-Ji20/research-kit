@@ -163,10 +163,10 @@ doc = "experiments/2026-12-03-cache.md"
 |---|---|
 | `template/` | `AGENTS.md` with a general part (philosophy, this doc agreement) and a project part (module layers); empty zone folders; a site config. |
 | site-kit sidebar | Done (K-26): each subfolder of a sidebar group is a nested group, so `past/` keeps decisions, experiments and dev logs apart. |
-| site-kit evidence | A site config field naming the evidence JSON; a table in place of each evidence link; the two ID checks in `site-kit check`. Links to files outside `docs/` are plain text today; evidence links need an exception. |
+| site-kit evidence | Done (K-27): the `evidence` config field, a table in place of each Evidence line, the ID checks in `site-kit check` ([site-kit](site-kit.md#rules)). An Evidence line counts only for its rule, so a rule without one needs no test. |
 | site-kit runner | Pyodide loaded on demand; editable evidence rows; the source files of runnable tests copied into the build; the import check. |
 | site-kit experiments | A site config field naming `experiments.toml`; the facts table under each record's title; an experiments dashboard; the check on cited `id`s. |
-| pytest plugin | The `@spec` marker, with `runnable`, and the JSON writer. Built first in the first project that needs it, then moved into docskit. |
+| pytest plugin | The `@spec` marker, with `runnable`, and the JSON writer. Built first in buddy (`tests/conftest.py`, 2026-12-12), to move into the kit. |
 
 ## Limitations
 

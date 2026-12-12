@@ -3,8 +3,8 @@
  * names. A project owns its config file and keeps it in its own repository; the kit only reads it.
  *
  * Paths in the config are relative to `root`, which is relative to the config file and
- * defaults to the config file's folder. `glossary`, `progress` and `results` are optional: without them
- * the site has no such dashboard. See README.md for every field.
+ * defaults to the config file's folder. `glossary`, `progress`, `results` and `evidence` are optional:
+ * without them the site has no such dashboard, and spec docs keep their Evidence links. See README.md for every field.
  *
  * Everything the kit writes goes to `.site-kit/` next to the config file (`work`): the Starlight
  * project it generates and both builds. The kit never writes into its own folder.
@@ -47,6 +47,7 @@ export type SiteConfigFile = {
   papers?: string;
   progress?: ProgressFiles;
   results?: { file: string; columns?: string[]; referenceGroups?: string[]; tableOnlyRows?: string[]; max?: number };
+  evidence?: string;
 };
 
 /** The config with every default filled in and every path absolute. */
@@ -64,6 +65,7 @@ export type SiteConfig = {
   links: LinkRules;
   progress: ProgressFiles | null;
   results: ResultsConfig | null;
+  evidence: string | null;
 };
 
 /** A dashboard page the site has, with the part of the config it reads. */
@@ -101,6 +103,8 @@ function normalize(raw: SiteConfigFile, configPath: string): SiteConfig {
     links: { unserved: raw.unserved ?? [], papers: raw.papers === undefined ? '' : raw.papers.replace(/\/?$/, '/') },
     progress: raw.progress ?? null,
     results,
+    // The spec evidence JSON the project's tests write (core/evidence.ts). Null for none.
+    evidence: raw.evidence === undefined ? null : resolve(root, raw.evidence),
   };
 }
 

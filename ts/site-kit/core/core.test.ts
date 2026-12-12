@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { ruleIdProblems, ruleIdsOf, withEvidence } from './evidence.js';
+import type { EvidenceFile } from './evidence.js';
 import { buildTermMatcher, entryForBold, firstUses, notLinkedIn, parseGlossary, splitTerms } from './glossary.js';
 import { abstractPage, backlinksFrom, docRoute, docTitle, resolveLink } from './links.js';
 import { cellValue, countBy, modulesFrom, ownersOf, parseTickets } from './board.js';
@@ -165,4 +167,43 @@ test('a term is linked once on the whole site, where reading order meets it firs
   const uses = firstUses([['README.md', ['no terms']], ['b.md', ['a bucket', 'buckets']], ['d/x.md', ['bucket and tag']]], matcher);
   assert.deepEqual(uses, { 'README.md': [], 'b.md': ['term-bucket'], 'd/x.md': ['term-tag'] });
   assert.deepEqual([...notLinkedIn(entries, uses['d/x.md'])], ['term-bucket']);
+});
+
+const EVIDENCE: EvidenceFile = {
+  commit: 'abcdef0123456789',
+  cases: [
+    { rule: 'SCORE-2', runnable: false, test: 'tests/test_timing.py::test_timely', id: 'an early reply misses', params: { replies: '[9.0, 12.0]', expected: '1' }, outcome: 'passed' },
+    { rule: 'SCORE-2', runnable: false, test: 'tests/test_timing.py::test_timely', id: 'a <late> reply', params: {}, outcome: 'failed' },
+    { rule: 'SCORE-9', runnable: false, test: 'tests/test_other.py::test_x', id: 'x', params: {}, outcome: 'passed' },
+  ],
+};
+
+test('evidence lines become tables of their rule\'s cases', () => {
+  const body = '## SCORE-2 · Timely reply\n\nA reply counts.\n\nEvidence: [SCORE-2](../../tests/test_timing.py)\n';
+  const out = withEvidence(body, EVIDENCE);
+  assert.ok(!out.includes('Evidence: ['));
+  assert.ok(out.includes('<table class="evidence" data-rule="SCORE-2">'));
+  assert.ok(out.includes('<code>replies = [9.0, 12.0]</code>'));
+  assert.ok(out.includes('a &lt;late&gt; reply'));
+  assert.ok(out.includes('<span class="evidence-fail">✗ failed</span>'));
+  assert.ok(out.includes('<code>abcdef012345</code>'));
+  // One line, so Markdown keeps the table as one HTML block.
+  assert.equal(out.split('\n').filter((line) => line.startsWith('<table')).length, 1);
+  assert.ok(!out.slice(out.indexOf('<table')).trimEnd().includes('\n'));
+});
+
+test('an evidence line for a rule without cases says so', () => {
+  const out = withEvidence('Evidence: [SCORE-3](x.py)', EVIDENCE);
+  assert.equal(out, '<p class="evidence-missing" data-rule="SCORE-3">No test marks SCORE-3.</p>');
+});
+
+test('rule IDs: evidence lines need tests, marked rules need a heading', () => {
+  assert.deepEqual(ruleIdsOf('## SCORE-2 · Timely\n### SCORE-3 · Other\n## Not a rule'), ['SCORE-2', 'SCORE-3']);
+  const bodies = {
+    'present/spec/score.md': '## SCORE-2 · Timely\nEvidence: [SCORE-2](t.py)\n## SCORE-3 · Untested\nEvidence: [SCORE-3](t.py)\n## SCORE-4 · No evidence needed\n',
+  };
+  assert.deepEqual(ruleIdProblems(bodies, EVIDENCE), [
+    'present/spec/score.md: no test marks SCORE-3',
+    'tests/test_other.py::test_x: marks SCORE-9, which no doc defines',
+  ]);
 });
