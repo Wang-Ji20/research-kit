@@ -118,9 +118,9 @@ A reader can change an example's inputs on the spec page and run the real functi
 @spec("SCORE-2", runnable=True)
 ```
 
-- The browser runs the same source files the tests run, copied at build time from the commit the evidence JSON names. No second copy of the function exists.
+- The browser runs the same source files the tests run: the pytest plugin stores them in the evidence JSON as they were when the tests ran, beside the commit. No second copy of the function exists.
 - Each row of the evidence table becomes editable: its inputs as Python literals, a Run button, and the result beside the expected value.
-- Only pure functions can be runnable: no files, no network, no GPU. Their imports must be the standard library or packages Pyodide ships, which the site config lists. `site-kit check` reads a runnable test's imports and the imports of the modules it names, and fails on any other import.
+- Only pure functions can be runnable: no files, no network, no GPU. Their imports must be the standard library or packages Pyodide ships, which the site config lists. The pytest plugin follows a runnable test's imports through the project's modules with Python's own parser and lists the outside packages; `site-kit check` fails on any the site config does not list.
 - The page is complete without the runner. The table and its pass marks come from the evidence JSON; the runner only adds to it, as the dashboard scripts do.
 - Pyodide loads only when a reader presses Run, so pages stay fast.
 
@@ -164,7 +164,7 @@ doc = "experiments/2026-12-03-cache.md"
 | `template/` | `AGENTS.md` with a general part (philosophy, this doc agreement) and a project part (module layers); empty zone folders; a site config. |
 | site-kit sidebar | Done (K-26): each subfolder of a sidebar group is a nested group, so `past/` keeps decisions, experiments and dev logs apart. |
 | site-kit evidence | Done (K-27): the `evidence` config field, a table in place of each Evidence line, the ID checks in `site-kit check` ([site-kit](site-kit.md#rules)). An Evidence line counts only for its rule, so a rule without one needs no test. |
-| site-kit runner | Pyodide loaded on demand; editable evidence rows; the source files of runnable tests copied into the build; the import check. |
+| site-kit runner | Done (K-28): Pyodide loaded on demand, editable evidence rows, the runnable sources in the build, the import check ([site-kit](site-kit.md#rules)). |
 | site-kit experiments | A site config field naming `experiments.toml`; the facts table under each record's title; an experiments dashboard; the check on cited `id`s. |
 | pytest plugin | The `@spec` marker, with `runnable`, and the JSON writer. Built first in buddy (`tests/conftest.py`, 2026-12-12), to move into the kit. |
 
@@ -175,3 +175,4 @@ doc = "experiments/2026-12-03-cache.md"
 - Evidence covers only tests whose cases pytest can list; a test with a fixture-built input shows its name and result, not its data.
 - Pyodide is a download of several megabytes from outside the site; a reader offline, or behind a network that blocks it, sees the table without the runner.
 - A runnable function that is slow in CPython is slower in Pyodide. Runnable examples should be small.
+- Pyodide is 32-bit WebAssembly: numpy's index type `intp` is 32 bits there. Code that passes 64-bit counts where numpy wants indices (`np.repeat`) fails only in the browser; buddy met this on 2026-12-12.

@@ -18,7 +18,8 @@ import { breadcrumbsOf } from '../core/sidebar.js';
 import { createSlugger } from '../core/slug.js';
 import { linkedFromHtml, pageHeadHtml, siteTitleHtml } from '../shared/chrome.js';
 import { progressHtml, resultsHtml } from '../shared/dashboards.js';
-import { readDocs } from '../shared/docs-source.js';
+import { readDocs, readEvidence } from '../shared/docs-source.js';
+import { writeRunnerFiles } from '../shared/runner-files.js';
 import { SIDEBAR_STATE_SCRIPT } from '../shared/sidebar-state.js';
 import { escapeHtml, unescapeHtml } from '../shared/inline.js';
 import { ASSET_PREFIX, KIT_PREFIX, docUrl, logoUrl, routeUrl, urlOf } from '../shared/urls.js';
@@ -35,7 +36,7 @@ const KIT = fileURLToPath(new URL('..', import.meta.url));
 type Glossary = { path: string; entries: GlossaryEntry[]; matcher: TermMatcher; termsByDoc: Record<string, string[]> };
 
 /** One page's parts: its title, rendered body, sidebar, the part above the title, and below. */
-type Page = { title: string; body: string; nav: string; head: string; foot?: string; script?: string };
+type Page = { title: string; body: string; nav: string; head: string; foot?: string; scripts?: string[] };
 
 /**
  * A Markdown renderer for one doc: links follow the core rules, headings get GitHub anchors,
@@ -125,8 +126,8 @@ function navHtml(config: SiteConfig, sidebar: SidebarEntry[], titles: Record<str
   return parts.join('');
 }
 
-function pageHtml(config: SiteConfig, { title, body, nav, head, foot = '', script = '' }: Page): string {
-  const scriptTag = script === '' ? '' : `<script type="module" src="${script}"></script>`;
+function pageHtml(config: SiteConfig, { title, body, nav, head, foot = '', scripts = [] }: Page): string {
+  const scriptTag = scripts.map((script) => `<script type="module" src="${script}"></script>`).join('\n');
   const hasToggle = config.sidebar === 'toggle';
   // The toggle: its CSS, its last choice restored before the page is drawn, and its button.
   const sidebarHead = hasToggle
@@ -186,6 +187,9 @@ export function buildPlain(config: SiteConfig): void {
   copyInto(out, join(KIT, 'shared/chart-ui.js'), `${KIT_PREFIX}chart-ui.js`);
   copyInto(out, join(KIT, 'shared/board-ui.js'), `${KIT_PREFIX}board-ui.js`);
   copyInto(out, join(KIT, 'shared/reader-ui.js'), `${KIT_PREFIX}reader-ui.js`);
+  copyInto(out, join(KIT, 'shared/runner-ui.js'), `${KIT_PREFIX}runner-ui.js`);
+  const evidence = readEvidence(config);
+  writeRunnerFiles(config, evidence, out);
   copyInto(out, join(KIT, 'shared/reader.css'), `${KIT_PREFIX}reader.css`);
   copyInto(out, join(KIT, 'fallback/sidebar-toggle.css'), `${KIT_PREFIX}sidebar-toggle.css`);
   copyInto(out, join(KIT, 'shared/sidebar-ui.js'), `${KIT_PREFIX}sidebar-ui.js`);
@@ -203,8 +207,8 @@ export function buildPlain(config: SiteConfig): void {
     const crumbs = breadcrumbsOf(sidebar, doc.path);
     const head = pageHeadHtml(crumbs, doc.title, doc.date);
     const foot = linkedFromHtml(backlinks[doc.path] ?? [], titles);
-    const script = `${KIT_PREFIX}reader-ui.js`;
-    writePage(out, route, pageHtml(config, { title: doc.title, body, nav, head, foot, script }));
+    const scripts = [`${KIT_PREFIX}reader-ui.js`, `${KIT_PREFIX}runner-ui.js`];
+    writePage(out, route, pageHtml(config, { title: doc.title, body, nav, head, foot, scripts }));
   }
   for (const page of dashboards) {
     const dashboard = page.kind === 'results' ? resultsHtml(page.results) : progressHtml(config, page.progress, files, parseToml);
@@ -212,7 +216,7 @@ export function buildPlain(config: SiteConfig): void {
     const script = page.kind === 'results' ? `${KIT_PREFIX}chart-ui.js` : `${KIT_PREFIX}board-ui.js`;
     const crumbs = breadcrumbsOf(sidebar, page.route);
     const head = pageHeadHtml(crumbs, page.title, '');
-    writePage(out, page.route, pageHtml(config, { title: page.title, body: dashboard.html, nav, head, script }));
+    writePage(out, page.route, pageHtml(config, { title: page.title, body: dashboard.html, nav, head, scripts: [script] }));
   }
   console.log(`fallback: ${docs.length} docs and ${dashboards.length} dashboards in ${out}`);
 }

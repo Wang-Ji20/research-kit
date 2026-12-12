@@ -11,20 +11,32 @@
  * The project's test run writes every marked case to one JSON file (EvidenceFile). The site
  * replaces each Evidence line with a table of that rule's cases; on GitHub the link still opens
  * the test file.
+ *
+ * A runnable case can also run in the reader's browser (shared/runner-ui.ts): its row carries the
+ * test's node ID and its inputs, and the file's `runner` part holds the source files the browser
+ * needs and the outside packages they import.
  */
 
-/** One test case for one rule. `params` holds each parameter as a Python literal. */
+/** One test case for one rule. `params` holds each parameter as a Python literal; `node` is pytest's ID. */
 export type EvidenceCase = {
   rule: string;
   runnable: boolean;
   test: string;
+  node: string;
   id: string;
   params: Record<string, string>;
   outcome: string;
 };
 
-/** The evidence file: the commit the tests ran on, and every marked case. */
-export type EvidenceFile = { commit: string; cases: EvidenceCase[] };
+/**
+ * What a runnable case needs in the browser: each source file by its path there (test files and
+ * the project modules they import, as they were when the tests ran), and the outside packages
+ * those files import, standard library left out.
+ */
+export type RunnerSources = { files: Record<string, string>; imports: string[] };
+
+/** The evidence file: the commit the tests ran on, every marked case, and the runner's sources. */
+export type EvidenceFile = { commit: string; cases: EvidenceCase[]; runner?: RunnerSources };
 
 const RULE_ID = '[A-Z][A-Z0-9]*-\\d+';
 const RULE_HEADING = new RegExp(`^#{2,3} (${RULE_ID}) · `, 'gm');
@@ -62,7 +74,10 @@ function rowHtml(one: EvidenceCase): string {
   const mark = passed ? '✓ passed' : `✗ ${escapeHtml(one.outcome)}`;
   const cls = passed ? 'evidence-pass' : 'evidence-fail';
   const cells = [escapeHtml(one.id), inputsHtml(one.params), `<span class="${cls}">${mark}</span>`];
-  return `<tr>${cells.map((cell) => `<td>${cell}</td>`).join('')}</tr>`;
+  const tds = cells.map((cell) => `<td>${cell}</td>`).join('');
+  if (!one.runnable) return `<tr>${tds}</tr>`;
+  const params = JSON.stringify(one.params);
+  return `<tr data-node="${escapeHtml(one.node)}" data-params="${escapeHtml(params)}">${tds}</tr>`;
 }
 
 /**
@@ -79,7 +94,8 @@ export function evidenceHtml(rule: string, cases: EvidenceCase[], commit: string
   const head = '<thead><tr><th>Case</th><th>Inputs</th><th>Result</th></tr></thead>';
   const rows = cases.map(rowHtml).join('');
   const caption = `<caption>${source}</caption>`;
-  return `<table class="evidence" data-rule="${escapeHtml(rule)}">${caption}${head}<tbody>${rows}</tbody></table>`;
+  const runnable = cases.some((one) => one.runnable) ? ' data-runnable' : '';
+  return `<table class="evidence" data-rule="${escapeHtml(rule)}"${runnable}>${caption}${head}<tbody>${rows}</tbody></table>`;
 }
 
 /** The doc's body with each Evidence line replaced by its rule's table. */
@@ -116,4 +132,23 @@ export function ruleIdProblems(bodies: Record<string, string>, evidence: Evidenc
     if (!defined.has(rule)) problems.push(`${cases[0].test}: marks ${rule}, which no doc defines`);
   }
   return problems;
+}
+
+/** True when some case can run in the browser. */
+export function hasRunnable(evidence: EvidenceFile): boolean {
+  return evidence.cases.some((one) => one.runnable);
+}
+
+/**
+ * Problems that keep runnable cases from running in the browser: no runner in the site config,
+ * no sources in the evidence file, or an outside package the runner does not load. `packages`
+ * is the site config's runner packages, or null when it has no runner.
+ */
+export function runnerProblems(evidence: EvidenceFile, packages: string[] | null): string[] {
+  if (!hasRunnable(evidence)) return [];
+  if (packages === null) return ['runnable cases, but the site config has no runner'];
+  if (evidence.runner === undefined) return ['runnable cases, but the evidence file has no runner sources'];
+  const loaded = new Set(packages);
+  const missing = evidence.runner.imports.filter((name) => !loaded.has(name));
+  return missing.map((name) => `runnable code imports ${name}, which the runner does not load`);
 }

@@ -28,6 +28,12 @@ export type ResultsConfig = {
   max: number;
 };
 
+/** The browser runner for runnable spec cases: the Pyodide release it loads, and the packages. */
+export type RunnerConfig = { packages: string[]; pyodide: string };
+
+/** Pyodide 314.0.8, the newest release on 2026-12-12; a config may name another. */
+export const DEFAULT_PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
+
 /** The sidebar on wide screens: always shown, or with a header button that hides and shows it. */
 export type SidebarMode = 'fixed' | 'toggle';
 const SIDEBAR_MODES: SidebarMode[] = ['fixed', 'toggle'];
@@ -48,6 +54,7 @@ export type SiteConfigFile = {
   progress?: ProgressFiles;
   results?: { file: string; columns?: string[]; referenceGroups?: string[]; tableOnlyRows?: string[]; max?: number };
   evidence?: string;
+  runner?: { packages: string[]; pyodide?: string };
 };
 
 /** The config with every default filled in and every path absolute. */
@@ -66,6 +73,7 @@ export type SiteConfig = {
   progress: ProgressFiles | null;
   results: ResultsConfig | null;
   evidence: string | null;
+  runner: RunnerConfig | null;
 };
 
 /** A dashboard page the site has, with the part of the config it reads. */
@@ -105,6 +113,8 @@ function normalize(raw: SiteConfigFile, configPath: string): SiteConfig {
     results,
     // The spec evidence JSON the project's tests write (core/evidence.ts). Null for none.
     evidence: raw.evidence === undefined ? null : resolve(root, raw.evidence),
+    // Runs runnable spec cases in the browser (shared/runner-ui.ts). Null for none.
+    runner: raw.runner === undefined ? null : { packages: raw.runner.packages, pyodide: raw.runner.pyodide ?? DEFAULT_PYODIDE },
   };
 }
 

@@ -4,7 +4,7 @@
  *
  * Each doc gets Starlight frontmatter (its title) and loses its "# " heading, since Starlight
  * prints the title itself. README.md becomes the folder's index page.
- * Pictures go to public/_docs/, the logo to public/_kit/. It also writes
+ * Pictures go to public/_docs/, the logo and the spec runner's files to public/_kit/. It also writes
  * src/generated/docs-index.json (files, sidebar, titles, last commit dates, backlinks and
  * glossary entries and where each is linked, for the link and glossary plugins, the page title and footer, and the
  * dashboards), src/generated/sidebar.json (the core sidebar in Starlight's format),
@@ -24,7 +24,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { workPaths } from '../shared/config.js';
 import { docRoute } from '../core/links.js';
-import { readDocs } from '../shared/docs-source.js';
+import { readDocs, readEvidence } from '../shared/docs-source.js';
+import { writeRunnerFiles } from '../shared/runner-files.js';
 import { KIT_PREFIX, logoUrl } from '../shared/urls.js';
 import type { GlossaryEntry } from '../core/glossary.js';
 import type { SidebarEntry } from '../core/sidebar.js';
@@ -128,6 +129,8 @@ export function syncDocs(config: SiteConfig): void {
     mkdirSync(join(paths.public, KIT_PREFIX), { recursive: true });
     copyFileSync(config.logo, join(paths.public, logo));
   }
+  const evidence = readEvidence(config);
+  writeRunnerFiles(config, evidence, paths.public);
   const starlight = starlightSidebar(sidebar);
   writeFileSync(join(paths.generated, 'docs-index.json'), JSON.stringify(index, null, 2));
   writeFileSync(join(paths.generated, 'sidebar.json'), JSON.stringify(starlight, null, 2));

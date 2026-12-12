@@ -12,7 +12,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { ruleIdProblems } from './core/evidence.js';
+import { ruleIdProblems, runnerProblems } from './core/evidence.js';
 import { DEFAULT_CONFIG, loadConfig, workPaths } from './shared/config.js';
 import { buildPlain } from './fallback/build.js';
 import { listDocFiles, readEvidence } from './shared/docs-source.js';
@@ -56,7 +56,10 @@ async function buildStarlight(config: SiteConfig): Promise<number> {
   return 0;
 }
 
-/** The spec's rule IDs against the tests' (core/evidence.ts); 0 when they agree or there is no evidence file. */
+/**
+ * The spec's rule IDs against the tests', and the runnable code's imports against the runner's
+ * packages (core/evidence.ts); 0 when all agree or there is no evidence file.
+ */
 function checkEvidence(config: SiteConfig): number {
   const evidence = readEvidence(config);
   if (evidence === null) return 0;
@@ -64,7 +67,10 @@ function checkEvidence(config: SiteConfig): number {
   const docPaths = paths.filter((path) => path.endsWith('.md'));
   const texts = docPaths.map((path) => readFileSync(join(config.docsDir, path), 'utf8'));
   const bodies = Object.fromEntries(docPaths.map((path, i) => [path, texts[i]]));
-  const problems = ruleIdProblems(bodies, evidence);
+  const idProblems = ruleIdProblems(bodies, evidence);
+  const packages = config.runner === null ? null : config.runner.packages;
+  const runProblems = runnerProblems(evidence, packages);
+  const problems = [...idProblems, ...runProblems];
   for (const problem of problems) console.error(`evidence: ${problem}`);
   if (problems.length === 0) console.log(`evidence: ${evidence.cases.length} cases agree with the spec`);
   return problems.length === 0 ? 0 : 1;

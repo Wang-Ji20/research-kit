@@ -2,8 +2,8 @@
 /**
  * Wraps Starlight's Footer: the docs that link to this page come first, as in the fallback.
  * It also loads the reading aids (shared/reader-ui.ts) and the sidebar toggle
- * (shared/sidebar-ui.ts, which acts only on a site with `sidebar: 'toggle'`), since every page
- * has a footer.
+ * (shared/sidebar-ui.ts, which acts only on a site with `sidebar: 'toggle'`) and the spec runner
+ * (shared/runner-ui.ts, which acts only on a page with runnable evidence), since every page has a footer.
  */
 import Default from '@astrojs/starlight/components/Footer.astro';
 import index from 'site-kit:generated/docs-index.json';
@@ -23,4 +23,5 @@ const html = linkedFromHtml(fromPaths, index.titles);
 <script>
   import '../../shared/reader-ui.js';
   import '../../shared/sidebar-ui.js';
+  import '../../shared/runner-ui.js';
 </script>

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ruleIdProblems, ruleIdsOf, withEvidence } from './evidence.js';
+import { ruleIdProblems, ruleIdsOf, runnerProblems, withEvidence } from './evidence.js';
 import type { EvidenceFile } from './evidence.js';
 import { buildTermMatcher, entryForBold, firstUses, notLinkedIn, parseGlossary, splitTerms } from './glossary.js';
 import { abstractPage, backlinksFrom, docRoute, docTitle, resolveLink } from './links.js';
@@ -172,9 +172,9 @@ test('a term is linked once on the whole site, where reading order meets it firs
 const EVIDENCE: EvidenceFile = {
   commit: 'abcdef0123456789',
   cases: [
-    { rule: 'SCORE-2', runnable: false, test: 'tests/test_timing.py::test_timely', id: 'an early reply misses', params: { replies: '[9.0, 12.0]', expected: '1' }, outcome: 'passed' },
-    { rule: 'SCORE-2', runnable: false, test: 'tests/test_timing.py::test_timely', id: 'a <late> reply', params: {}, outcome: 'failed' },
-    { rule: 'SCORE-9', runnable: false, test: 'tests/test_other.py::test_x', id: 'x', params: {}, outcome: 'passed' },
+    { rule: 'SCORE-2', runnable: false, test: 'tests/test_timing.py::test_timely', node: 'tests/test_timing.py::test_timely[early]', id: 'an early reply misses', params: { replies: '[9.0, 12.0]', expected: '1' }, outcome: 'passed' },
+    { rule: 'SCORE-2', runnable: false, test: 'tests/test_timing.py::test_timely', node: 'tests/test_timing.py::test_timely[late]', id: 'a <late> reply', params: {}, outcome: 'failed' },
+    { rule: 'SCORE-9', runnable: false, test: 'tests/test_other.py::test_x', node: 'tests/test_other.py::test_x', id: 'x', params: {}, outcome: 'passed' },
   ],
 };
 
@@ -206,4 +206,19 @@ test('rule IDs: evidence lines need tests, marked rules need a heading', () => {
     'present/spec/score.md: no test marks SCORE-3',
     'tests/test_other.py::test_x: marks SCORE-9, which no doc defines',
   ]);
+});
+
+test('runnable rows carry their node and inputs; the runner loads what they import', () => {
+  const runnable: EvidenceFile = {
+    commit: 'abc',
+    cases: [{ rule: 'SCORE-2', runnable: true, test: 't.py::f', node: 't.py::f[a "b"]', id: 'a', params: { x: "'q'" }, outcome: 'passed' }],
+    runner: { files: { 't.py': '' }, imports: ['numpy', 'pytest'] },
+  };
+  const out = withEvidence('Evidence: [SCORE-2](t.py)', runnable);
+  assert.ok(out.includes('<table class="evidence" data-rule="SCORE-2" data-runnable>'));
+  assert.ok(out.includes('<tr data-node="t.py::f[a &quot;b&quot;]" data-params="{&quot;x&quot;:&quot;\'q\'&quot;}">'));
+  assert.deepEqual(runnerProblems(runnable, ['numpy', 'pytest', 'scipy']), []);
+  assert.deepEqual(runnerProblems(runnable, ['pytest']), ['runnable code imports numpy, which the runner does not load']);
+  assert.deepEqual(runnerProblems(runnable, null), ['runnable cases, but the site config has no runner']);
+  assert.deepEqual(runnerProblems(EVIDENCE, null), []);
 });
