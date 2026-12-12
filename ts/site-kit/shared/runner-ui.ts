@@ -1,10 +1,12 @@
-// The spec runner, in both renderers: each runnable row of an evidence table (core/evidence.ts)
-// gets editable inputs and a Run button. The first Run loads Pyodide (CPython compiled to
-// WebAssembly) from the release the site config names, writes the project's sources into its file
-// system and runs the case through pytest there (shared/spec-runner.py). Pyodide loads only on a
-// press of Run, so pages stay fast. Without this script, or offline, the table stays as built:
-// each case with its inputs and its result from the project's own test run.
+// The spec runner, in both renderers: each runnable test under a spec rule (core/evidence.ts)
+// gets an "Edit and run" button. It turns the test's code into an editor; Run loads Pyodide
+// (CPython compiled to WebAssembly) from the release the site config names, writes the project's
+// sources into its file system and runs the edited test through pytest there
+// (shared/spec-runner.py). Each case's line then shows the browser's outcome. Pyodide loads only on
+// the first Run, so pages stay fast. Without this script, or offline, the page stays as built: the
+// test's code and each case's outcome from the project's own test run.
 // A module, so its names stay its own.
+import type { TestSource } from '../core/evidence.js';
 import type { RunnerData } from './runner-files.js';
 
 /** The part of Pyodide's API the runner uses. */
@@ -17,13 +19,14 @@ type Pyodide = {
 
 type LoadPyodide = (options: { indexURL: string }) => Promise<Pyodide>;
 
-/** What spec-runner.py's run_case returns. */
-type CaseResult = { outcome: string; text: string };
+/** One case as spec-runner.py's run_test returns it. */
+type CaseResult = { node: string; outcome: string; text: string };
 
 const ROOT = '/home/pyodide/spec';
 // shared/urls.ts's KIT_PREFIX, written out: urls.ts imports core/, which the fallback does not serve.
 const KIT_PREFIX = '/_kit/';
-const rows = document.querySelectorAll<HTMLTableRowElement>('table.evidence[data-runnable] tr[data-node]');
+const blocks = document.querySelectorAll<HTMLElement>('.evidence[data-runnable]');
+let runnerData: Promise<RunnerData> | null = null;
 let python: Promise<Pyodide> | null = null;
 
 function loadScript(src: string): Promise<void> {
@@ -42,10 +45,13 @@ async function fetchText(url: string): Promise<string> {
   return response.text();
 }
 
-/** Loads Pyodide and its packages, writes the sources and defines run_case. Runs once per page. */
-async function startPython(): Promise<Pyodide> {
-  const dataText = await fetchText(`${KIT_PREFIX}spec-runner.json`);
-  const data: RunnerData = JSON.parse(dataText);
+async function loadRunnerData(): Promise<RunnerData> {
+  const text = await fetchText(`${KIT_PREFIX}spec-runner.json`);
+  return JSON.parse(text);
+}
+
+/** Loads Pyodide and its packages, writes the sources and defines run_test. Runs once per page. */
+async function startPython(data: RunnerData): Promise<Pyodide> {
   await loadScript(`${data.pyodide}pyodide.js`);
   const load = (window as unknown as { loadPyodide: LoadPyodide }).loadPyodide;
   const pyodide = await load({ indexURL: data.pyodide });
@@ -60,70 +66,136 @@ async function startPython(): Promise<Pyodide> {
   return pyodide;
 }
 
-function inputFor(name: string, value: string): HTMLLabelElement {
-  const label = document.createElement('label');
-  label.className = 'evidence-input';
-  const code = document.createElement('code');
-  code.textContent = `${name} =`;
-  const input = document.createElement('input');
-  input.type = 'text';
-  input.name = name;
-  input.value = value;
-  input.spellcheck = false;
-  input.size = Math.max(4, value.length);
-  label.append(code, input);
-  return label;
+/** The rendered code block of a test: the first block before its results list. */
+function codeBlockOf(block: HTMLElement): HTMLElement | null {
+  return block.querySelector<HTMLElement>('.expressive-code, pre');
 }
 
-function showResult(output: HTMLElement, result: CaseResult): void {
+function editorFor(source: string): HTMLTextAreaElement {
+  const editor = document.createElement('textarea');
+  editor.className = 'evidence-editor';
+  editor.value = source;
+  editor.spellcheck = false;
+  editor.rows = source.split('\n').length + 1;
+  return editor;
+}
+
+/** A case's name from its pytest ID: the part in brackets, or the test function's name. */
+function caseName(node: string): string {
+  const open = node.indexOf('[');
+  if (open >= 0) return node.slice(open + 1, -1);
+  return node.slice(node.lastIndexOf(':') + 1);
+}
+
+/** Sets one case's line to the browser's outcome, with the message of a failure under it. */
+function showCase(item: HTMLLIElement, result: CaseResult | undefined): void {
+  item.querySelector('.evidence-detail')?.remove();
+  const mark = item.querySelector<HTMLElement>('.evidence-mark');
+  if (mark === null) return;
+  if (result === undefined) {
+    item.className = 'evidence-fail';
+    mark.textContent = '– not run:';
+    return;
+  }
   const passed = result.outcome === 'passed';
-  output.className = passed ? 'evidence-pass' : 'evidence-fail';
-  output.textContent = passed ? '✓ passed' : `✗ ${result.outcome}`;
-  if (result.text === '') return;
+  item.className = passed ? 'evidence-pass' : 'evidence-fail';
+  mark.textContent = passed ? '✓' : `✗ ${result.outcome}:`;
+  if (passed || result.text === '') return;
   const detail = document.createElement('pre');
   detail.className = 'evidence-detail';
   detail.textContent = result.text;
-  output.append(detail);
+  item.append(detail);
 }
 
-async function run(row: HTMLTableRowElement, inputs: HTMLInputElement[], output: HTMLElement, button: HTMLButtonElement): Promise<void> {
+/**
+ * Shows the browser's outcomes in the case lines. A case the edit added gets a line of its own,
+ * marked as added; a recorded case the edited test no longer has shows as not run.
+ */
+function showResults(block: HTMLElement, results: CaseResult[]): void {
+  const list = block.querySelector<HTMLUListElement>('.evidence-results');
+  if (list === null) return;
+  for (const added of list.querySelectorAll('li[data-added]')) added.remove();
+  const byNode = new Map(results.map((result) => [result.node, result]));
+  const recorded = [...list.querySelectorAll<HTMLLIElement>('li[data-node]')];
+  for (const item of recorded) showCase(item, byNode.get(item.dataset.node ?? ''));
+  const known = new Set(recorded.map((item) => item.dataset.node));
+  for (const result of results.filter((one) => !known.has(one.node))) {
+    const item = document.createElement('li');
+    item.dataset.node = result.node;
+    item.dataset.added = '';
+    const mark = document.createElement('span');
+    mark.className = 'evidence-mark';
+    item.append(mark, ` ${caseName(result.node)} (added)`);
+    showCase(item, result);
+    list.append(item);
+  }
+}
+
+async function run(block: HTMLElement, test: TestSource, editor: HTMLTextAreaElement, status: HTMLElement, button: HTMLButtonElement): Promise<void> {
   button.disabled = true;
-  output.className = 'evidence-running';
-  output.textContent = python === null ? 'loading Python…' : 'running…';
+  status.textContent = python === null ? 'loading Python…' : 'running…';
   try {
-    python ??= startPython();
+    runnerData ??= loadRunnerData();
+    const data = await runnerData;
+    python ??= startPython(data);
     const pyodide = await python;
-    output.textContent = 'running…';
-    const values = Object.fromEntries(inputs.map((input) => [input.name, input.value]));
-    const runCase = pyodide.globals.get('run_case');
-    const text = runCase(row.dataset.node, JSON.stringify(values));
-    const result: CaseResult = JSON.parse(String(text));
-    showResult(output, result);
+    status.textContent = 'running…';
+    const runTest = pyodide.globals.get('run_test');
+    const text = runTest(test.file, test.function, test.source, `${editor.value}\n`);
+    const results: CaseResult[] = JSON.parse(String(text));
+    showResults(block, results);
+    const failed = results.filter((result) => result.outcome !== 'passed').length;
+    status.textContent = `ran in the browser: ${results.length - failed} passed, ${failed} not`;
   } catch (error) {
     python = null;
-    showResult(output, { outcome: 'error', text: String(error) });
+    status.textContent = `could not run: ${String(error)}`;
   } finally {
     button.disabled = false;
   }
 }
 
-/** Turns one row's inputs into fields and adds a Run button beside the recorded result. */
-function enhance(row: HTMLTableRowElement): void {
-  const params: Record<string, string> = JSON.parse(row.dataset.params ?? '{}');
-  const inputsCell = row.cells[1];
-  const resultCell = row.cells[2];
-  const labels = Object.entries(params).map(([name, value]) => inputFor(name, value));
-  inputsCell.replaceChildren(...labels);
-  const inputs = labels.map((label) => label.querySelector('input') as HTMLInputElement);
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'evidence-run';
-  button.textContent = 'Run';
-  const output = document.createElement('div');
-  button.addEventListener('click', () => {
-    void run(row, inputs, output, button);
-  });
-  resultCell.append(button, output);
+function button(label: string): HTMLButtonElement {
+  const element = document.createElement('button');
+  element.type = 'button';
+  element.className = 'evidence-run';
+  element.textContent = label;
+  return element;
 }
 
-for (const row of rows) enhance(row);
+/** Swaps the test's code block for an editor with Run and Reset. */
+async function edit(block: HTMLElement, start: HTMLButtonElement): Promise<void> {
+  runnerData ??= loadRunnerData();
+  const data = await runnerData;
+  const test = data.tests[block.dataset.test ?? ''];
+  const code = codeBlockOf(block);
+  if (test === undefined || code === null) return;
+  const editor = editorFor(test.source.trimEnd());
+  const runButton = button('Run');
+  const resetButton = button('Reset');
+  const status = document.createElement('span');
+  status.className = 'evidence-status';
+  const bar = document.createElement('div');
+  bar.className = 'evidence-bar';
+  bar.append(runButton, resetButton, status);
+  code.replaceWith(editor);
+  start.replaceWith(bar);
+  runButton.addEventListener('click', () => {
+    void run(block, test, editor, status, runButton);
+  });
+  resetButton.addEventListener('click', () => {
+    editor.value = test.source.trimEnd();
+  });
+}
+
+/** Adds the "Edit and run" button after a runnable test's code. */
+function enhance(block: HTMLElement): void {
+  const code = codeBlockOf(block);
+  if (code === null) return;
+  const start = button('Edit and run');
+  code.after(start);
+  start.addEventListener('click', () => {
+    void edit(block, start);
+  });
+}
+
+for (const block of blocks) enhance(block);

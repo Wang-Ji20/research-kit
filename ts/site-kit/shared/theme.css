@@ -403,26 +403,41 @@ h1#_top,
   white-space: nowrap;
 }
 
-/* Spec evidence (core/evidence.ts): a rule's test cases, each with its inputs and result. */
-:is(.sl-markdown-content, .kit-prose) table.evidence caption {
-  caption-side: bottom;
-  text-align: left;
-  padding: 0.4em 0.75em;
+/*
+ * Spec evidence (core/evidence.ts): under a rule, the code of each test that checks it, then one
+ * line per case with its outcome. The runner (shared/runner-ui.ts) adds an editor and buttons.
+ */
+:is(.sl-markdown-content, .kit-prose) .evidence {
+  border-left: var(--kit-border-heavy);
+  padding-left: 0.9em;
+  margin-block: 1em;
+}
+
+:is(.sl-markdown-content, .kit-prose) .evidence-results {
+  list-style: none;
+  padding-left: 0;
+  margin: 0.5em 0 0;
+  font-size: 0.9em;
+}
+
+:is(.sl-markdown-content, .kit-prose) .evidence-results li { margin: 0.15em 0; }
+
+:is(.sl-markdown-content, .kit-prose) .evidence-mark {
+  font-family: var(--kit-font-mono);
+  white-space: nowrap;
+}
+
+:is(.sl-markdown-content, .kit-prose) .evidence-pass .evidence-mark { color: #166534; }
+
+:is(.sl-markdown-content, .kit-prose) .evidence-fail .evidence-mark {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+:is(.sl-markdown-content, .kit-prose) .evidence-source {
+  margin: 0.3em 0 0;
   font-size: 0.8em;
   color: var(--kit-muted);
-}
-
-:is(.sl-markdown-content, .kit-prose) .evidence-pass {
-  font-family: var(--kit-font-mono);
-  white-space: nowrap;
-  color: #166534;
-}
-
-:is(.sl-markdown-content, .kit-prose) .evidence-fail {
-  font-family: var(--kit-font-mono);
-  white-space: nowrap;
-  font-weight: 700;
-  color: #b91c1c;
 }
 
 :is(.sl-markdown-content, .kit-prose) .evidence-missing {
@@ -432,26 +447,28 @@ h1#_top,
   color: #b91c1c;
 }
 
-/* The spec runner (shared/runner-ui.ts): editable inputs, a Run button, the browser's result. */
-:is(.sl-markdown-content, .kit-prose) .evidence-input {
-  display: flex;
-  gap: 0.4em;
-  align-items: baseline;
-  margin-block: 0.15em;
+:is(.sl-markdown-content, .kit-prose) .evidence-editor {
+  display: block;
+  width: 100%;
+  font-family: var(--kit-font-mono);
+  font-size: 0.85em;
+  line-height: 1.5;
+  border: var(--kit-border);
+  background: var(--kit-accent-tint);
+  padding: 0.6em 0.8em;
+  resize: vertical;
+  white-space: pre;
+  overflow-x: auto;
 }
 
-:is(.sl-markdown-content, .kit-prose) .evidence-input input {
-  font-family: var(--kit-font-mono);
-  font-size: 0.95em;
-  border: 1px solid var(--kit-ink);
-  background: var(--kit-accent-tint);
-  padding: 0.1em 0.3em;
-  max-width: 24rem;
+:is(.sl-markdown-content, .kit-prose) .evidence-bar {
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+  margin-top: 0.4em;
 }
 
 :is(.sl-markdown-content, .kit-prose) .evidence-run {
-  display: block;
-  margin-top: 0.4em;
   font-family: var(--kit-font-mono);
   font-size: 0.8em;
   font-weight: 700;
@@ -460,21 +477,24 @@ h1#_top,
   box-shadow: var(--kit-shadow-small);
   background: var(--kit-accent);
   padding: 0.15em 0.6em;
+  margin-top: 0.4em;
   cursor: pointer;
 }
 
+:is(.sl-markdown-content, .kit-prose) .evidence-bar .evidence-run { margin-top: 0; }
+
 :is(.sl-markdown-content, .kit-prose) .evidence-run:disabled { opacity: 0.5; cursor: wait; }
 
-:is(.sl-markdown-content, .kit-prose) .evidence-running {
+:is(.sl-markdown-content, .kit-prose) .evidence-status {
   font-family: var(--kit-font-mono);
+  font-size: 0.8em;
   color: var(--kit-muted);
 }
 
 :is(.sl-markdown-content, .kit-prose) .evidence-detail {
-  margin-top: 0.4em;
-  max-width: 36rem;
+  margin: 0.3em 0 0.6em;
   max-height: 16rem;
   overflow: auto;
-  font-size: 0.8em;
+  font-size: 0.85em;
   white-space: pre;
 }

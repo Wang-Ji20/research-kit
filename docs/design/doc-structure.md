@@ -102,8 +102,8 @@ def test_timely_reply(triggers, replies, expected): ...
 ```
 
 - The rule's sentence lives in the doc; it is the intent. The examples, their names and their expected values live in the test; they are the evidence.
-- A pytest plugin collects every test marked `@spec`, with each case's `id`, parameters, expected value and result, and the commit, into one JSON file.
-- The site replaces the evidence link with a table of those cases and a pass or fail mark for each. On GitHub the link still opens the test.
+- A pytest plugin collects every test marked `@spec`, with the test function's code, each case's `id`, parameters and result, and the commit, into one JSON file.
+- The site replaces the evidence link with the code of each test that marks the rule, and under it each case with a pass or fail mark. The rule and the code that checks it sit together. On GitHub the link still opens the test.
 - A check fails when a doc names a rule ID no test marks, or a test marks an ID no doc defines.
 - A test's `id` is written for a reader: it says what the case checks.
 - Examples should be small enough to work out by hand. A reviewer who must run the code to know the expected value cannot review it.
@@ -112,16 +112,16 @@ Only rules that can change a reported number need evidence: scoring, data format
 
 ### Runnable examples
 
-A reader can change an example's inputs on the spec page and run the real function in the browser, through Pyodide (CPython compiled to WebAssembly).
+A reader can edit a test's code on the spec page, its cases or its assertions, and run it against the real functions in the browser, through Pyodide (CPython compiled to WebAssembly).
 
 ```python
 @spec("SCORE-2", runnable=True)
 ```
 
 - The browser runs the same source files the tests run: the pytest plugin stores them in the evidence JSON as they were when the tests ran, beside the commit. No second copy of the function exists.
-- Each row of the evidence table becomes editable: its inputs as Python literals, a Run button, and the result beside the expected value.
+- The test's code block becomes an editor with a Run button; each case's line then shows the browser's outcome, and a failure shows pytest's message.
 - Only pure functions can be runnable: no files, no network, no GPU. Their imports must be the standard library or packages Pyodide ships, which the site config lists. The pytest plugin follows a runnable test's imports through the project's modules with Python's own parser and lists the outside packages; `site-kit check` fails on any the site config does not list.
-- The page is complete without the runner. The table and its pass marks come from the evidence JSON; the runner only adds to it, as the dashboard scripts do.
+- The page is complete without the runner. The code and its pass marks come from the evidence JSON; the runner only adds to them, as the dashboard scripts do.
 - Pyodide loads only when a reader presses Run, so pages stay fast.
 
 This puts a design pressure on the code: the logic a reader should be able to check by hand must sit in pure functions.

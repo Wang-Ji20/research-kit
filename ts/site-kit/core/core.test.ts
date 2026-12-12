@@ -169,27 +169,38 @@ test('a term is linked once on the whole site, where reading order meets it firs
   assert.deepEqual([...notLinkedIn(entries, uses['d/x.md'])], ['term-bucket']);
 });
 
+const TIMELY_SOURCE = '@spec("SCORE-2")\n@pytest.mark.parametrize("replies, expected", [...])\ndef test_timely(replies, expected):\n    assert hits(replies) == expected\n';
+
 const EVIDENCE: EvidenceFile = {
   commit: 'abcdef0123456789',
   cases: [
-    { rule: 'SCORE-2', runnable: false, test: 'tests/test_timing.py::test_timely', node: 'tests/test_timing.py::test_timely[early]', id: 'an early reply misses', params: { replies: '[9.0, 12.0]', expected: '1' }, outcome: 'passed' },
+    { rule: 'SCORE-2', runnable: false, test: 'tests/test_timing.py::test_timely', node: 'tests/test_timing.py::test_timely[early]', id: 'an early reply misses', params: {}, outcome: 'passed' },
     { rule: 'SCORE-2', runnable: false, test: 'tests/test_timing.py::test_timely', node: 'tests/test_timing.py::test_timely[late]', id: 'a <late> reply', params: {}, outcome: 'failed' },
     { rule: 'SCORE-9', runnable: false, test: 'tests/test_other.py::test_x', node: 'tests/test_other.py::test_x', id: 'x', params: {}, outcome: 'passed' },
   ],
+  tests: {
+    'tests/test_timing.py::test_timely': { file: 'tests/test_timing.py', function: 'test_timely', source: TIMELY_SOURCE },
+    'tests/test_other.py::test_x': { file: 'tests/test_other.py', function: 'test_x', source: 'def test_x():\n    assert True\n' },
+  },
 };
 
-test('evidence lines become tables of their rule\'s cases', () => {
+test('evidence lines become the code of their rule\'s tests and the outcome of each case', () => {
   const body = '## SCORE-2 · Timely reply\n\nA reply counts.\n\nEvidence: [SCORE-2](../../tests/test_timing.py)\n';
   const out = withEvidence(body, EVIDENCE);
   assert.ok(!out.includes('Evidence: ['));
-  assert.ok(out.includes('<table class="evidence" data-rule="SCORE-2">'));
-  assert.ok(out.includes('<code>replies = [9.0, 12.0]</code>'));
-  assert.ok(out.includes('a &lt;late&gt; reply'));
-  assert.ok(out.includes('<span class="evidence-fail">✗ failed</span>'));
-  assert.ok(out.includes('<code>abcdef012345</code>'));
-  // One line, so Markdown keeps the table as one HTML block.
-  assert.equal(out.split('\n').filter((line) => line.startsWith('<table')).length, 1);
-  assert.ok(!out.slice(out.indexOf('<table')).trimEnd().includes('\n'));
+  assert.ok(out.includes('<div class="evidence" data-rule="SCORE-2" data-test="tests/test_timing.py::test_timely">\n\n```python\n@spec("SCORE-2")'));
+  assert.ok(out.includes('    assert hits(replies) == expected\n```\n\n<ul class="evidence-results">'));
+  assert.ok(out.includes('<li class="evidence-pass" data-node="tests/test_timing.py::test_timely[early]"><span class="evidence-mark">✓</span> an early reply misses</li>'));
+  assert.ok(out.includes('<li class="evidence-fail" data-node="tests/test_timing.py::test_timely[late]"><span class="evidence-mark">✗ failed:</span> a &lt;late&gt; reply</li>'));
+  assert.ok(out.includes('<code>tests/test_timing.py</code> at <code>abcdef012345</code></p>\n</div>'));
+  assert.ok(!out.includes('<table'));
+});
+
+test('a test whose code holds a fence gets a longer fence', () => {
+  const tests = { 't.py::f': { file: 't.py', function: 'f', source: 'def f():\n    s = "```"\n' } };
+  const cases = [{ rule: 'A-1', runnable: false, test: 't.py::f', node: 't.py::f', id: 'f', params: {}, outcome: 'passed' }];
+  const out = withEvidence('Evidence: [A-1](t.py)', { commit: 'c', cases, tests });
+  assert.ok(out.includes('````python\ndef f():'));
 });
 
 test('an evidence line for a rule without cases says so', () => {
@@ -208,15 +219,15 @@ test('rule IDs: evidence lines need tests, marked rules need a heading', () => {
   ]);
 });
 
-test('runnable rows carry their node and inputs; the runner loads what they import', () => {
+test('a runnable test is marked; the runner loads what it imports', () => {
   const runnable: EvidenceFile = {
     commit: 'abc',
-    cases: [{ rule: 'SCORE-2', runnable: true, test: 't.py::f', node: 't.py::f[a "b"]', id: 'a', params: { x: "'q'" }, outcome: 'passed' }],
+    cases: [{ rule: 'SCORE-2', runnable: true, test: 't.py::f', node: 't.py::f[a]', id: 'a', params: {}, outcome: 'passed' }],
+    tests: { 't.py::f': { file: 't.py', function: 'f', source: 'def f(): pass\n' } },
     runner: { files: { 't.py': '' }, imports: ['numpy', 'pytest'] },
   };
   const out = withEvidence('Evidence: [SCORE-2](t.py)', runnable);
-  assert.ok(out.includes('<table class="evidence" data-rule="SCORE-2" data-runnable>'));
-  assert.ok(out.includes('<tr data-node="t.py::f[a &quot;b&quot;]" data-params="{&quot;x&quot;:&quot;\'q\'&quot;}">'));
+  assert.ok(out.includes('<div class="evidence" data-rule="SCORE-2" data-test="t.py::f" data-runnable>'));
   assert.deepEqual(runnerProblems(runnable, ['numpy', 'pytest', 'scipy']), []);
   assert.deepEqual(runnerProblems(runnable, ['pytest']), ['runnable code imports numpy, which the runner does not load']);
   assert.deepEqual(runnerProblems(runnable, null), ['runnable cases, but the site config has no runner']);
