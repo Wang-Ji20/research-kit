@@ -57,6 +57,8 @@ Run each as `site-kit <command>` in the project folder. Each reads `site.config.
 | `serve`, `serve-plain` | Either build on port 8787 (`--port` for another): behind the gate, which needs `AUTH_TOKEN`, or public with `gate: false` |
 | `deploy`, `deploy-plain` | Either build to the Cloudflare Worker the config's `worker` field names; `--dry-run` checks without uploading |
 
+During `dev`, edit the original files in `docsDir`. Saving Markdown, pictures or dashboard data refreshes the browser. Adding, renaming or deleting pages, changing the navigation or glossary links, and saving the site config restart the server automatically. The browser reconnects. Files outside `docsDir` other than the config and changes to git dates need a manual restart.
+
 With `gate: false`, `build`, `serve` and `deploy` say `public site: no gate` once, so a public site is never one by accident.
 
 `build-plain`, `serve` and `serve-plain` run on Node alone, without the kit's dependencies: `node node_modules/research-kit/lib/site-kit/cli.js build-plain` works even where installing the kit's dependencies fails.

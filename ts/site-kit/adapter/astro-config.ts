@@ -6,7 +6,7 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import starlight from '@astrojs/starlight';
@@ -23,6 +23,8 @@ import type { DocsIndex, StarlightSidebarEntry } from './sync-docs.js';
 
 const KIT = fileURLToPath(new URL('..', import.meta.url));
 // KaTeX's stylesheet, found from the kit, so a project need not install KaTeX itself.
+const STARLIGHT = import.meta.resolve('@astrojs/starlight');
+const STARLIGHT_CSS = fileURLToPath(new URL('./style/', STARLIGHT));
 const KATEX_CSS = createRequire(import.meta.url).resolve('katex/dist/katex.min.css');
 
 function kitFile(path: string): string {
@@ -91,7 +93,7 @@ export function astroConfigOf(config: SiteConfig): AstroInlineConfig {
       // The kit's components read the generated files through this name.
       resolve: { alias: { 'site-kit:generated': paths.generated } },
       // The dev server serves the kit's files, which sit outside the Starlight project.
-      server: { fs: { allow: [KIT, paths.astro] } },
+      server: { fs: { allow: [KIT, paths.astro, STARLIGHT_CSS, dirname(KATEX_CSS)] } },
     },
     integrations: [
       starlight({

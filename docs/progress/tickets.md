@@ -40,6 +40,7 @@ Every ticket and its status. **Status markers:** ☐ open, ◐ partly done, ☑ 
 | K-28 | ◐ site-kit runner: run a runnable spec rule's test cases in the browser through Pyodide, with an import check. Built; all 41 of buddy's runnable cases pass under Pyodide 314.0.8 in Node; not yet tried in a browser. Closes after K-27. | Claude Code | 2026-12-12 | K-27 |
 | K-30 | ☑ site-kit reading aids: a link to a place on the same page previews it on hover, a picture opens full size on click, and `sidebar: 'toggle'` puts a header button that hides and shows the sidebar (remembered, no flash, the text recentres); checked in both builds' HTML with jsdom on the vault's FAR page (references, figures, tables, equations, footnotes, headings). | Claude Code | 2026-12-10 | — |
 | K-31 | ☑ site-kit sidebar from the file tree: every doc once, in its own folder; each folder's README orders its docs and subfolders, unlinked ones follow sorted (0.10.0). A doc linked from docs/README.md no longer appears twice; buddy listed 8 pages and groups twice on 0.9.0. | Claude Code | 2026-12-14 | K-26 |
+| K-32 | ☑ site-kit `dev` watches the original docs and site config. Checked edits to Markdown, images, navigation, tickets, modules and site title in Chromium. | Codex | 2026-12-14 | K-31 |
 | K-29 | ☐ site-kit experiments: facts from `experiments.toml` under each record, an experiments dashboard, and a check on cited IDs. | — | — | K-25 |
 | K-7 | ☐ A copier template for new projects: `AGENTS.md`, `docs/`, site config. | — | — | K-5, K-6, K-25 |
 

@@ -1,6 +1,6 @@
 {
   "name": "research-kit",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": "Reusable parts for small sites on Cloudflare Workers or Node: a login gate, a Node host for Web handlers, text files with versions, a private Hugging Face proxy, and site-kit, a docs site from plain Markdown.",
   "license": "MIT",
   "repository": {
@@ -45,7 +45,7 @@
   ],
   "scripts": {
     "compile": "node tools/build.ts",
-    "test": "pnpm run compile && node --test lib/gate/gate.test.js lib/serve/serve.test.js lib/filestore/filestore.test.js lib/hf-proxy/hf-proxy.test.js lib/site-kit/core/core.test.js lib/site-kit/deploy/deploy.test.js tools/parts.test.ts",
+    "test": "pnpm run compile && node --test lib/gate/gate.test.js lib/serve/serve.test.js lib/filestore/filestore.test.js lib/hf-proxy/hf-proxy.test.js lib/site-kit/core/core.test.js lib/site-kit/adapter/dev.test.js lib/site-kit/deploy/deploy.test.js tools/parts.test.ts",
     "check": "pnpm run compile && node lib/site-kit/cli.js check",
     "build": "pnpm run compile && node lib/site-kit/cli.js build",
     "build:plain": "pnpm run compile && node lib/site-kit/cli.js build-plain",

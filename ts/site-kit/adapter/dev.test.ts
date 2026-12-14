@@ -1,0 +1,78 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { loadConfig, workPaths } from '../shared/config.js';
+import { readDocs } from '../shared/docs-source.js';
+import { needsRestart, syncChanges, watchInputs } from './dev.js';
+import { syncDocs } from './sync-docs.js';
+
+test('dev mirrors a body and assets, rebuilds navigation and reimports the config', async (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'site-kit-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const file = join(root, 'site.config.mjs');
+  writeFileSync(file, "export default { title: 'First', docsDir: 'pages' }");
+  const config = await loadConfig(file);
+  const paths = workPaths(config);
+  const folder = join(config.docsDir, 'chapter');
+  mkdirSync(folder, { recursive: true });
+  const doc = join(folder, 'README.md');
+  const picture = join(folder, 'plot.svg');
+  const modules = join(folder, 'modules.toml');
+  writeFileSync(doc, '# Heading\n\nBefore');
+  writeFileSync(picture, 'A');
+  writeFileSync(modules, 'title="A"');
+  const before = readDocs(config);
+  syncDocs(config, before);
+  writeFileSync(doc, '# Heading\n\nAfter');
+  writeFileSync(picture, 'B');
+  writeFileSync(modules, 'title="B"');
+  const after = readDocs(config);
+  assert.equal(needsRestart(before, after), false);
+  assert.equal(syncChanges(config, before, after, new Set([doc, picture, modules])), true);
+  assert.match(readFileSync(join(paths.content, 'chapter/index.md'), 'utf8'), /title: "Heading"\n---\n\nAfter/);
+  assert.equal(readFileSync(join(paths.public, '_docs/chapter/plot.svg'), 'utf8'), 'B');
+  assert.equal(readFileSync(join(paths.public, '_docs/chapter/modules.toml'), 'utf8'), 'title="B"');
+  writeFileSync(doc, '# New heading\n\nAfter');
+  const heading = readDocs(config);
+  assert.ok(needsRestart(after, heading));
+  const added = join(folder, 'added.md');
+  writeFileSync(added, '# Extra');
+  const more = readDocs(config);
+  assert.ok(needsRestart(heading, more));
+  const moved = join(folder, 'moved.md');
+  renameSync(added, moved);
+  const renamed = readDocs(config);
+  assert.ok(needsRestart(more, renamed));
+  unlinkSync(moved);
+  assert.ok(needsRestart(renamed, readDocs(config)));
+  writeFileSync(file, "export default { title: 'Second' }");
+  const updated = await loadConfig(file, 1);
+  assert.equal(updated.title, 'Second');
+});
+
+test('dev notices nested edits and atomic replacement of a custom config', { timeout: 5000 }, async (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'site-kit-watch-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const file = join(root, 'custom.mjs');
+  writeFileSync(file, "export default { title: 'First' }");
+  const config = await loadConfig(file);
+  const folder = join(config.docsDir, 'nested');
+  mkdirSync(folder, { recursive: true });
+  const doc = join(folder, 'note.md');
+  writeFileSync(doc, '# Hello');
+  const pending = new Set([file, doc]);
+  const seen = new Promise<void>((done) => {
+    const close = watchInputs(config, file, path => {
+      pending.delete(path);
+      if (pending.size === 0) done();
+    });
+    t.after(close);
+  });
+  writeFileSync(doc, '# Updated');
+  const replacement = join(root, 'temporary');
+  writeFileSync(replacement, "export default { title: 'Second' }");
+  renameSync(replacement, file);
+  await seen;
+});

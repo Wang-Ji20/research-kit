@@ -87,13 +87,6 @@ async function check(config: SiteConfig): Promise<number> {
   return parity === 0 && theme === 0 && evidence === 0 ? 0 : 1;
 }
 
-async function dev(config: SiteConfig): Promise<number> {
-  const astro = await import('astro');
-  const astroConfig = await starlightConfig(config);
-  await astro.dev(astroConfig);
-  return 0;
-}
-
 async function preview(config: SiteConfig): Promise<number> {
   const astro = await import('astro');
   const astroConfig = await starlightConfig(config);
@@ -144,7 +137,11 @@ async function main(): Promise<number> {
     case 'build': notePublic(config); return buildStarlight(config);
     case 'build-plain': notePublic(config); buildPlain(config); return 0;
     case 'check': return check(config);
-    case 'dev': return dev(config);
+    case 'dev': {
+      const { dev } = await import('./adapter/dev.js');
+      await dev(config, values.config);
+      return 0;
+    }
     case 'preview': return preview(config);
     case 'serve': return serve(config, paths.dist, port);
     case 'serve-plain': return serve(config, paths.distPlain, port);

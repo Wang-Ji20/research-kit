@@ -74,13 +74,13 @@ function linkDependencies(nodeModules: string): void {
   }
 }
 
-function contentPathOf(path: string): string {
+export function contentPathOf(path: string): string {
   const route = docRoute(path);
   if (route === '') return 'index.md';
   return path.endsWith('README.md') ? `${route}/index.md` : `${route}.md`;
 }
 
-function pageText(doc: Doc): string {
+export function pageText(doc: Doc): string {
   const frontmatter = ['---', `title: ${JSON.stringify(doc.title)}`, '---', ''];
   return frontmatter.join('\n') + doc.body;
 }
@@ -99,7 +99,7 @@ function starlightSidebar(sidebar: SidebarEntry[]): StarlightSidebarEntry[] {
  * (`.astro/` and `node_modules/.astro/` in it) do not notice a changed link plugin or code block
  * options, and a full build takes seconds.
  */
-export function syncDocs(config: SiteConfig): void {
+export function syncDocs(config: SiteConfig, source = readDocs(config)): void {
   const paths = workPaths(config);
   const nodeModules = join(config.work, 'node_modules');
   rmSync(paths.astro, { recursive: true, force: true });
@@ -107,7 +107,7 @@ export function syncDocs(config: SiteConfig): void {
   mkdirSync(paths.generated, { recursive: true });
   linkDependencies(nodeModules);
 
-  const { docs, files, titles, sidebar, assets, backlinks, glossary, termsByDoc } = readDocs(config);
+  const { docs, files, titles, sidebar, assets, backlinks, glossary, termsByDoc } = source;
   for (const asset of assets) {
     const target = join(paths.public, '_docs', asset);
     mkdirSync(dirname(target), { recursive: true });

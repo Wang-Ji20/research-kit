@@ -119,9 +119,10 @@ function normalize(raw: SiteConfigFile, configPath: string): SiteConfig {
 }
 
 /** Loads and resolves the config file at `path`, relative to the working folder. */
-export async function loadConfig(path: string): Promise<SiteConfig> {
+export async function loadConfig(path: string, revision = 0): Promise<SiteConfig> {
   const configPath = resolve(path);
   const configUrl = pathToFileURL(configPath);
+  if (revision) configUrl.searchParams.set('revision', String(revision));
   const loaded: { default: SiteConfigFile } = await import(configUrl.href);
   return normalize(loaded.default, configPath);
 }

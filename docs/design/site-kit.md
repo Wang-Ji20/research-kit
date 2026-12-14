@@ -19,6 +19,8 @@ site-kit turns a project's `docs/` folder into a website that only people with t
 
 **The project builds and hosts its own site.** The `site-kit` command runs in the project's folder and writes only to `.site-kit/` there: the Starlight project it generates, both builds, and the wrangler config for a deploy. The kit's own folder stays as installed. Astro's config is a function of the site config (`adapter/astro-config.ts`), not a file, and names the kit's components and pages by absolute path. Astro and Starlight look up some packages from the generated project, where a package manager hides the kit's dependencies, so `.site-kit/node_modules/` links each of them.
 
+**Live reload.** The dev adapter watches the source tree and the config directory so it also catches editors that replace files on save. It groups changes and finishes each refresh before starting the next. Body edits update only the generated pages that changed. Images and dashboard data also request a browser reload. Astro reads the site index and config at startup, so changes to either restart the server with a fresh project. Watching only Astro's generated files would miss edits to the originals.
+
 **Layers point one way.** Each layer imports only layers above it.
 
 | Layer | Holds | Imports |

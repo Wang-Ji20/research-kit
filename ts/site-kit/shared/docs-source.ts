@@ -59,12 +59,11 @@ export function readEvidence(config: SiteConfig): EvidenceFile | null {
   return JSON.parse(text);
 }
 
-export function readDoc(config: SiteConfig, path: string, evidence: EvidenceFile | null): Doc {
+export function readDoc(config: SiteConfig, path: string, evidence: EvidenceFile | null, date = lastCommitDate(config, path)): Doc {
   const markdown = readFileSync(join(config.docsDir, path), 'utf8');
   const title = docTitle(markdown, path);
   const text = markdown.replace(/^# .+\n/m, '');
   const body = evidence === null ? text : withEvidence(text, evidence);
-  const date = lastCommitDate(config, path);
   return { path, title, body, date };
 }
 
@@ -72,11 +71,11 @@ export function readDoc(config: SiteConfig, path: string, evidence: EvidenceFile
  * Every doc read, plus the sidebar that the folder READMEs order, each doc's backlinks, the
  * glossary entries, and the terms each doc links (its first uses on the site).
  */
-export function readDocs(config: SiteConfig): DocsSource {
+export function readDocs(config: SiteConfig, dates?: Map<string, string>): DocsSource {
   const paths = listDocFiles(config);
   const docPaths = paths.filter((path) => path.endsWith('.md'));
   const evidence = readEvidence(config);
-  const docs = docPaths.map((path) => readDoc(config, path, evidence));
+  const docs = docPaths.map((path) => readDoc(config, path, evidence, dates?.get(path)));
   const titles = Object.fromEntries(docs.map((doc) => [doc.path, doc.title]));
   const files = new Set(docPaths);
   const readmeDocs = docs.filter((doc) => doc.path === 'README.md' || doc.path.endsWith('/README.md'));
