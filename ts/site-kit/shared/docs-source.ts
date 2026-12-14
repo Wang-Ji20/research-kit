@@ -69,7 +69,7 @@ export function readDoc(config: SiteConfig, path: string, evidence: EvidenceFile
 }
 
 /**
- * Every doc read, plus the sidebar that docs/README.md orders, each doc's backlinks, the
+ * Every doc read, plus the sidebar that the folder READMEs order, each doc's backlinks, the
  * glossary entries, and the terms each doc links (its first uses on the site).
  */
 export function readDocs(config: SiteConfig): DocsSource {
@@ -79,8 +79,9 @@ export function readDocs(config: SiteConfig): DocsSource {
   const docs = docPaths.map((path) => readDoc(config, path, evidence));
   const titles = Object.fromEntries(docs.map((doc) => [doc.path, doc.title]));
   const files = new Set(docPaths);
-  const readme = readFileSync(join(config.docsDir, 'README.md'), 'utf8');
-  const sidebar = sidebarFrom(readme, files, titles, config.links);
+  const readmeDocs = docs.filter((doc) => doc.path === 'README.md' || doc.path.endsWith('/README.md'));
+  const readmes = Object.fromEntries(readmeDocs.map((doc) => [doc.path, doc.body]));
+  const sidebar = sidebarFrom(readmes, files, titles, config.links);
   const assets = paths.filter((path) => !path.endsWith('.md'));
   const bodies = Object.fromEntries(docs.map((doc) => [doc.path, doc.body]));
   const backlinks = backlinksFrom(bodies, files, config.links);

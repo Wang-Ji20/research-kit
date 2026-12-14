@@ -1,8 +1,10 @@
 /**
- * The sidebar, in the order docs/README.md links its pages. Pure functions with no imports.
- * A linked folder README becomes a group of that folder: its README first, then its other docs
- * sorted, then each subfolder as a nested group, sorted by name. A nested group takes its
- * README's title, or the folder's name when it has no README.
+ * The sidebar: every doc in docs/, each once, in its own folder. Pure functions with no imports.
+ * A folder's README orders it: the README comes first, then the folder's docs and subfolders in
+ * the order the README first links into them (a link to "proposals/x.md" places the subfolder
+ * "proposals/"), then the ones it does not link, docs sorted, then subfolders sorted. Each
+ * subfolder is a nested group that takes its README's title, or the folder's name when it has no
+ * README. docs/README.md orders the top level; it is the site's index, not a sidebar entry.
  */
 
 import { NO_RULES, resolveLink } from './links.js';
@@ -17,45 +19,54 @@ export type SidebarEntry = SidebarPage | SidebarGroup;
 /** A doc above a page, in its breadcrumbs. */
 export type Crumb = { label: string; path: string };
 
-function directPages(folder: string, docs: Set<string>): SidebarPage[] {
-  const inFolder = [...docs].filter((path) => path.startsWith(folder) && !path.slice(folder.length).includes('/'));
+/**
+ * The folder's direct docs and subfolders, as "folder/doc.md" and "folder/sub/", the README left
+ * out: docs sorted, then subfolders sorted.
+ */
+function membersOf(folder: string, docs: Set<string>): string[] {
+  const inside = [...docs].filter((path) => path.startsWith(folder)).map((path) => path.slice(folder.length));
+  const pages = inside.filter((rest) => !rest.includes('/') && rest !== 'README.md').sort();
+  const names = inside.filter((rest) => rest.includes('/')).map((rest) => `${rest.split('/')[0]}/`);
+  const subfolders = [...new Set(names)].sort();
+  return [...pages, ...subfolders].map((rest) => `${folder}${rest}`);
+}
+
+/** The members of a folder in the order its README first links into them. */
+function linkedMembers(folder: string, readmeText: string, docs: Set<string>, rules: LinkRules): string[] {
+  const hrefs = [...readmeText.matchAll(/\]\(([^)\s]+)\)/g)].map((match) => match[1]);
+  const members: string[] = [];
+  for (const href of hrefs) {
+    const target = resolveLink(`${folder}README.md`, href, docs, rules);
+    if (target.kind !== 'doc' || !target.path.startsWith(folder)) continue;
+    const rest = target.path.slice(folder.length);
+    if (rest === 'README.md') continue;
+    const member = rest.includes('/') ? `${folder}${rest.split('/')[0]}/` : target.path;
+    if (!members.includes(member)) members.push(member);
+  }
+  return members;
+}
+
+/** The entries of a folder: its README (unless top level), then its members in README order. */
+function entriesOf(folder: string, readmes: Record<string, string>, docs: Set<string>, titles: Record<string, string>, rules: LinkRules): SidebarEntry[] {
   const readme = `${folder}README.md`;
-  const rest = inFolder.filter((path) => path !== readme).sort();
-  const ordered = docs.has(readme) ? [readme, ...rest] : rest;
-  return ordered.map((path) => ({ type: 'page', path }));
+  const members = membersOf(folder, docs);
+  const linked = linkedMembers(folder, readmes[readme] ?? '', docs, rules);
+  const unlinked = members.filter((member) => !linked.includes(member));
+  const ordered = [...linked, ...unlinked];
+  const entries: SidebarEntry[] = ordered.map((member) => (member.endsWith('/') ? groupOf(member, readmes, docs, titles, rules) : { type: 'page', path: member }));
+  return folder !== '' && docs.has(readme) ? [{ type: 'page', path: readme }, ...entries] : entries;
 }
 
-function subfolders(folder: string, docs: Set<string>): string[] {
-  const nested = [...docs].filter((path) => path.startsWith(folder) && path.slice(folder.length).includes('/'));
-  const names = nested.map((path) => path.slice(folder.length).split('/')[0]);
-  const unique = [...new Set(names)].sort();
-  return unique.map((name) => `${folder}${name}/`);
-}
-
-function groupOf(folder: string, docs: Set<string>, titles: Record<string, string>): SidebarGroup {
-  const pages = directPages(folder, docs);
-  const nested = subfolders(folder, docs).map((sub) => groupOf(sub, docs, titles));
+function groupOf(folder: string, readmes: Record<string, string>, docs: Set<string>, titles: Record<string, string>, rules: LinkRules): SidebarGroup {
+  const entries = entriesOf(folder, readmes, docs, titles, rules);
   const name = folder.slice(0, -1).split('/').pop() ?? folder;
   const label = titles[`${folder}README.md`] ?? name;
-  return { type: 'group', label, folder, entries: [...pages, ...nested] };
+  return { type: 'group', label, folder, entries };
 }
 
-export function sidebarFrom(readmeText: string, docs: Set<string>, titles: Record<string, string>, rules: LinkRules = NO_RULES): SidebarEntry[] {
-  const hrefs = [...readmeText.matchAll(/\]\(([^)\s]+)\)/g)].map((match) => match[1]);
-  const seen = new Set<string>();
-  const entries: SidebarEntry[] = [];
-  for (const href of hrefs) {
-    const target = resolveLink('README.md', href, docs, rules);
-    if (target.kind !== 'doc' || seen.has(target.path)) continue;
-    seen.add(target.path);
-    if (target.path.endsWith('/README.md')) {
-      const folder = target.path.slice(0, -'README.md'.length);
-      entries.push(groupOf(folder, docs, titles));
-    } else {
-      entries.push({ type: 'page', path: target.path });
-    }
-  }
-  return entries;
+/** The sidebar of every doc; `readmes` maps each README's path, such as "past/README.md", to its text. */
+export function sidebarFrom(readmes: Record<string, string>, docs: Set<string>, titles: Record<string, string>, rules: LinkRules = NO_RULES): SidebarEntry[] {
+  return entriesOf('', readmes, docs, titles, rules);
 }
 
 /** Every page in a list of entries, depth first, in sidebar order. */

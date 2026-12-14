@@ -57,14 +57,25 @@ test('headings get GitHub anchors, repeats numbered', async () => {
   assert.equal(slug('Step 1: run `make`!'), 'step-1-run-make-1');
 });
 
-test('the sidebar follows README order and groups folders', async () => {
+test('the sidebar holds every doc once, in README order', async () => {
   const { sidebarFrom } = await import('./sidebar.js');
-  const readme = '1. [b](status.md)\n2. [d](design/README.md)\n3. [again](status.md)';
-  const sidebar = sidebarFrom(readme, FILES, { 'design/README.md': 'Design' });
+  const readme = '1. [b](status.md)\n2. [d](design/README.md)\n3. [again](status.md) and [data](design/data.md)';
+  const sidebar = sidebarFrom({ 'README.md': readme }, FILES, { 'design/README.md': 'Design' });
   assert.deepEqual(sidebar, [
     { type: 'page', path: 'status.md' },
     { type: 'group', label: 'Design', folder: 'design/', entries: [{ type: 'page', path: 'design/README.md' }, { type: 'page', path: 'design/data.md' }] },
   ]);
+});
+
+test('a link into a subfolder places the subfolder; unlinked docs and folders follow, sorted', async () => {
+  const { sidebarFrom } = await import('./sidebar.js');
+  const docs = new Set(['README.md', 'a.md', 'b.md', 'present/README.md', 'present/glossary.md', 'present/intent.md', 'present/spec/README.md', 'present/spec/data.md', 'progress/tickets.md']);
+  const readmes = { 'README.md': '[intent](present/intent.md), [b](b.md)', 'present/README.md': '[spec](spec/data.md), [intent](intent.md)' };
+  const sidebar = sidebarFrom(readmes, docs, { 'present/README.md': 'Present' });
+  const spec = { type: 'group', label: 'spec', folder: 'present/spec/', entries: [{ type: 'page', path: 'present/spec/README.md' }, { type: 'page', path: 'present/spec/data.md' }] };
+  const present = { type: 'group', label: 'Present', folder: 'present/', entries: [{ type: 'page', path: 'present/README.md' }, spec, { type: 'page', path: 'present/intent.md' }, { type: 'page', path: 'present/glossary.md' }] };
+  const progress = { type: 'group', label: 'progress', folder: 'progress/', entries: [{ type: 'page', path: 'progress/tickets.md' }] };
+  assert.deepEqual(sidebar, [present, { type: 'page', path: 'b.md' }, { type: 'page', path: 'a.md' }, progress]);
 });
 
 const ZONES = new Set(['README.md', 'past/README.md', 'past/z.md', 'past/decisions/README.md', 'past/decisions/0001-a.md', 'past/devlog/2026-12-01.md']);
@@ -72,7 +83,7 @@ const ZONE_TITLES = { 'past/README.md': 'Past', 'past/decisions/README.md': 'Dec
 
 test('a subfolder is a nested group after the folder\'s own docs', async () => {
   const { sidebarFrom } = await import('./sidebar.js');
-  const sidebar = sidebarFrom('[past](past/README.md)', ZONES, ZONE_TITLES);
+  const sidebar = sidebarFrom({ 'README.md': '[past](past/README.md)' }, ZONES, ZONE_TITLES);
   const decisions = { type: 'group', label: 'Decisions', folder: 'past/decisions/', entries: [{ type: 'page', path: 'past/decisions/README.md' }, { type: 'page', path: 'past/decisions/0001-a.md' }] };
   const devlog = { type: 'group', label: 'devlog', folder: 'past/devlog/', entries: [{ type: 'page', path: 'past/devlog/2026-12-01.md' }] };
   assert.deepEqual(sidebar, [
@@ -95,7 +106,7 @@ test('breadcrumbs follow the sidebar', () => {
 
 test('breadcrumbs pass through each nested group that has a README', async () => {
   const { sidebarFrom } = await import('./sidebar.js');
-  const sidebar = sidebarFrom('[past](past/README.md)', ZONES, ZONE_TITLES);
+  const sidebar = sidebarFrom({ 'README.md': '[past](past/README.md)' }, ZONES, ZONE_TITLES);
   const docs = { label: 'Docs', path: 'README.md' };
   const past = { label: 'Past', path: 'past/README.md' };
   assert.deepEqual(breadcrumbsOf(sidebar, 'past/decisions/README.md'), [docs, past]);
