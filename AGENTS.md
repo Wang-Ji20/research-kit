@@ -22,7 +22,7 @@ Documentation is part of the code. A change is not done until its docs are.
 - **Update docs in the same commit** as the behavior, command, config or format they describe.
 - **Self-contained.** A reader with general computer knowledge, but none of our chats, must be able to follow every doc. Define a term on first use or link to `docs/glossary.md`. Spell out abbreviations.
 - **Clear, concise, not dense.** Short sentences in plain English. One idea per paragraph. Prefer a list or a table. Lead with the point.
-- **Write with clarity** (after Joseph Williams, *Style: Lessons in Clarity and Grace*): characters as subjects, actions as verbs; short subjects; familiar information first; cut empty words; active voice.
+- **Write with clarity**, as the section [Writing](#writing) says.
 - **Facts carry their source**, with absolute dates (2026-11-30), never "today".
 - **One home per fact.** Code docstrings own the exact rules of a module; docs explain why and how the pieces fit.
 - **No update notes.** Git holds history; a doc says what is true now.
@@ -38,3 +38,44 @@ Documentation is part of the code. A change is not done until its docs are.
 | `docs/progress/tickets.md` | Every ticket and its status | A ticket starts, finishes or changes |
 
 Design docs start with a status line: `Draft`, `Decided` or `Superseded`, with the date. A decided design names the decision and the main rejected option in one line each.
+
+# Interface text
+
+Every word on a page the kit renders (the docs site, a dashboard, the gate) helps the reader act or understand what they see.
+
+- Show labels, values, controls and the messages a reader needs: an error, an empty state that says what to do, a warning before something is lost.
+- Leave out explanations of how the page works, who made it or where it runs ("designed by Claude", "served locally", "counts show unfinished work"). A control or a number that needs a caption to be understood needs a better label instead. Put lasting explanations in the docs.
+- Leave out implementation names unless the reader works with them on that screen.
+
+# Writing
+
+Joseph Williams' *Style: Lessons in Clarity and Grace* is the standard. Its parts come in order of priority: clarity of sentences, then clarity of form, then grace. When two principles conflict, the earlier one wins. Concision that cuts the old information a reader needs to follow a sentence is not concision; keep the bridge and cut elsewhere.
+
+## Clarity of sentences
+
+1. **Characters as subjects, actions as verbs.** Find the main characters of a passage (a person, a part such as the gate or site-kit, a config file, or "we") and make them the subjects; make their important actions the verbs, not nouns. Test: underline the first seven or eight words of each sentence, and rewrite when the subject is an abstraction ("the use of", "validation") or the verb is empty ("is", "has", "occurs", "is performed").
+2. **Get to the subject and verb quickly.** A subject longer than about five words, or one that carries a "that" or "which" clause, makes the reader wait for the verb. Move the modifier after the verb.
+3. **Old information first, new information last.** Open a sentence with something the reader already knows, a term from the previous sentence; move new, unfamiliar information toward the end.
+4. **Stress at the end.** The end of a sentence carries its emphasis. Put the word, number or claim that matters most there, and long units such as lists last.
+5. **Consistent topic strings.** List the subjects of a paragraph's sentences in order. If they hop between unrelated nouns, choose the paragraph's characters and rewrite around them.
+
+Passives are fine when they put old information first or keep a topic string consistent; otherwise prefer the active.
+
+## Clarity of form
+
+6. **Motivate, then make the point.** A doc or a section opens with what the reader shares (the context), then the problem: what goes wrong and what it costs if nobody acts. The opening ends with the point. Reference docs, such as a glossary, need only the point.
+7. **Point early, key terms named.** Every doc and section states its point at the end of its short opening, and the point names the key terms the rest develops. Test: read only the first sentence of each section and paragraph; together they should read as a summary.
+
+## Grace
+
+8. **Concision, after clarity.** Delete words that mean little (basically, various, certain), redundant pairs (each and every), what readers can infer, and metadiscourse (this section describes). Turn negatives into affirmatives. Never cut the old information that links a sentence to the one before it.
+9. **Shape long sentences.** Finish the main clause early and extend after it. Keep coordinated items parallel in form.
+10. **No ornament.** No triplets for rhythm, no "not X, but Y" for effect, no closing flourish at the end of a paragraph. Rhythm comes from content: a table, a list of numbers.
+
+## Ethics, folklore and revision
+
+- **Name who acts and who decided.** A passive or a nominalization must not hide responsibility.
+- **Claim what the evidence shows.** Hedges and intensifiers follow the evidence, in both directions.
+- "Never begin a sentence with And or But" and "never use the first person" are folklore, not rules.
+- Write the draft first, then revise for the reader. After revising a doc, run at least the first-words test (1) and the first-sentence test (7) on it.
+- A table cell holds a value or a phrase, not a paragraph. Parallel items with paragraphs of their own become sections or a list.
