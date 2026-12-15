@@ -79,6 +79,15 @@ main > :not(.kit-prose) { max-width: var(--kit-text-width); margin-inline: auto;
   main { padding: 1rem; }
 }
 
-/* A group's label links to its folder's README. */
-.sidebar summary a { color: inherit; text-decoration: none; }
-.sidebar summary a[aria-current='page'] { font-weight: 600; }
+/* A group's label links to its folder's README. The whole row takes the hover and current-page
+   marks a page link takes. */
+.sidebar summary a { display: inline; padding: 0; color: inherit; text-decoration: none; }
+.sidebar summary a:is(:hover, [aria-current='page']) { background: none; outline: none; }
+.sidebar summary { padding: 0.15rem 0.5rem; }
+.sidebar summary:has(a:hover) { background: var(--kit-accent-soft); color: var(--kit-ink); }
+.sidebar summary:has(a[aria-current='page']) {
+  background: var(--kit-accent);
+  color: var(--kit-ink);
+  outline: var(--kit-border);
+  outline-offset: -2px;
+}
