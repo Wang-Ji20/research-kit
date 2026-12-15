@@ -14,6 +14,12 @@ import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 import { dashboardsOf, workPaths } from '../shared/config.js';
 import { SIDEBAR_STATE_SCRIPT } from '../shared/sidebar-state.js';
+
+/**
+ * Makes a sidebar group's label the link to its folder's README, as the fallback renders it:
+ * the README item that sync-docs marks `data-kit-readme` moves into the group's summary.
+ */
+const FOLDER_LINK_SCRIPT = `document.addEventListener('DOMContentLoaded', () => { for (const item of document.querySelectorAll('.sidebar-content a[data-kit-readme]')) { const label = item.closest('details')?.querySelector(':scope > summary .group-label .large'); if (!label) continue; const link = document.createElement('a'); link.href = item.href; link.textContent = label.textContent; if (item.getAttribute('aria-current')) link.setAttribute('aria-current', 'page'); label.replaceChildren(link); item.closest('li')?.remove(); } });`;
 import { remarkDocLinks } from './remark-doc-links.js';
 import { remarkGlossary } from './remark-glossary.js';
 import { remarkTableFrame } from './remark-table-frame.js';
@@ -76,6 +82,7 @@ export function astroConfigOf(config: SiteConfig): AstroInlineConfig {
   if (hasToggle) customCss.push(kitFile('adapter/sidebar-toggle.css'));
   // The toggle's last choice is restored in the head, before the page is drawn.
   const head = hasToggle ? [{ tag: 'script' as const, content: SIDEBAR_STATE_SCRIPT }] : [];
+  head.push({ tag: 'script' as const, content: FOLDER_LINK_SCRIPT });
   if (config.glossary !== null) {
     // Runs after the link plugin, so the term links it adds are not resolved again.
     const glossaryOptions = { contentDir, byContent: index.byContent, glossaryPath: config.glossary, entries: index.glossary, termsByDoc: index.termsByDoc };

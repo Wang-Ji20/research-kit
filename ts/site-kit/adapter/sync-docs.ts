@@ -28,6 +28,7 @@ import { readDocs, readEvidence } from '../shared/docs-source.js';
 import { writeRunnerFiles } from '../shared/runner-files.js';
 import { KIT_PREFIX, logoUrl } from '../shared/urls.js';
 import type { GlossaryEntry } from '../core/glossary.js';
+import { readmeOf } from '../core/sidebar.js';
 import type { SidebarEntry } from '../core/sidebar.js';
 import type { SiteConfig } from '../shared/config.js';
 import type { Doc } from '../shared/docs-source.js';
@@ -48,7 +49,7 @@ export type DocsIndex = {
 };
 
 /** An entry of Starlight's sidebar config. */
-export type StarlightSidebarEntry = { slug: string } | { label: string; collapsed: boolean; items: StarlightSidebarEntry[] };
+export type StarlightSidebarEntry = { slug: string; attrs?: Record<string, string> } | { label: string; collapsed: boolean; items: StarlightSidebarEntry[] };
 
 const CONTENT_MODULE = fileURLToPath(new URL('./content.js', import.meta.url));
 // This file runs from lib/site-kit/adapter/; the package's own package.json is three folders up.
@@ -85,11 +86,17 @@ export function pageText(doc: Doc): string {
   return frontmatter.join('\n') + doc.body;
 }
 
-/** The core sidebar in Starlight's format: a page is its slug, a group lists its entries. */
+/**
+ * The core sidebar in Starlight's format: a page is its slug, a group lists its entries. A
+ * group's README stays its first item, marked `data-kit-readme`, so Starlight still opens the
+ * group on that page; FOLDER_LINK_SCRIPT turns it into the group's label.
+ */
 function starlightSidebar(sidebar: SidebarEntry[]): StarlightSidebarEntry[] {
   return sidebar.map((entry) => {
     if (entry.type === 'page') return { slug: docRoute(entry.path) };
     const items = starlightSidebar(entry.entries);
+    const readme = readmeOf(entry);
+    if (readme !== null) items[0] = { slug: docRoute(readme), attrs: { 'data-kit-readme': '' } };
     return { label: entry.label, collapsed: true, items };
   });
 }

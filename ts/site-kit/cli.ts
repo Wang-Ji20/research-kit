@@ -9,10 +9,11 @@
  * `serve` need nothing but Node and the kit's own files. README.md lists every command.
  */
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { ruleIdProblems, runnerProblems } from './core/evidence.js';
+import { brokenLinks } from './core/link-check.js';
 import { DEFAULT_CONFIG, loadConfig, workPaths } from './shared/config.js';
 import { buildPlain } from './fallback/build.js';
 import { listDocFiles, readEvidence } from './shared/docs-source.js';
@@ -76,6 +77,17 @@ function checkEvidence(config: SiteConfig): number {
   return problems.length === 0 ? 0 : 1;
 }
 
+/** Broken relative links and anchors in the docs (core/link-check.ts); 0 when there are none. */
+function checkLinks(config: SiteConfig): number {
+  const docPaths = listDocFiles(config).filter((path) => path.endsWith('.md'));
+  const texts = Object.fromEntries(docPaths.map((path) => [path, readFileSync(join(config.docsDir, path), 'utf8')]));
+  const exists = (path: string) => existsSync(join(config.docsDir, path));
+  const problems = brokenLinks(texts, exists);
+  for (const problem of problems) console.error(`links: ${problem}`);
+  if (problems.length === 0) console.log(`links: every relative link in ${docPaths.length} docs resolves`);
+  return problems.length === 0 ? 0 : 1;
+}
+
 async function check(config: SiteConfig): Promise<number> {
   const paths = workPaths(config);
   await buildStarlight(config);
@@ -84,7 +96,8 @@ async function check(config: SiteConfig): Promise<number> {
   const parity = checkParity(paths.dist, paths.distPlain);
   const theme = checkTheme(paths.dist);
   const evidence = checkEvidence(config);
-  return parity === 0 && theme === 0 && evidence === 0 ? 0 : 1;
+  const links = checkLinks(config);
+  return parity === 0 && theme === 0 && evidence === 0 && links === 0 ? 0 : 1;
 }
 
 async function preview(config: SiteConfig): Promise<number> {

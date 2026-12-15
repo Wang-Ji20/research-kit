@@ -244,3 +244,14 @@ test('a runnable test is marked; the runner loads what it imports', () => {
   assert.deepEqual(runnerProblems(runnable, null), ['runnable cases, but the site config has no runner']);
   assert.deepEqual(runnerProblems(EVIDENCE, null), []);
 });
+
+test('broken links: a missing file and an anchor no heading makes', async () => {
+  const { brokenLinks, anchorsOf } = await import('./link-check.js');
+  const texts = {
+    'a.md': '# A\n\n[ok](b.md#two-words) [gone](c.md) [bad](b.md#nope) [site](https://x.org) [self](#a)\n\n```\n[code](z.md)\n```\n',
+    'b.md': '# B\n\n## Two words\n\n## [Linked](a.md) head\n',
+  };
+  const exists = (path: string) => path in texts;
+  assert.deepEqual(brokenLinks(texts, exists), ['a.md: missing c.md', 'a.md: no anchor b.md#nope']);
+  assert.ok(anchorsOf(texts['b.md']).has('linked-head'));
+});

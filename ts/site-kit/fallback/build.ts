@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { dashboardsOf, workPaths } from '../shared/config.js';
 import { buildTermMatcher, entryForBold, notLinkedIn, splitTerms } from '../core/glossary.js';
 import { docRoute, resolveLink } from '../core/links.js';
-import { breadcrumbsOf } from '../core/sidebar.js';
+import { breadcrumbsOf, readmeOf } from '../core/sidebar.js';
 import { createSlugger } from '../core/slug.js';
 import { linkedFromHtml, pageHeadHtml, siteTitleHtml } from '../shared/chrome.js';
 import { progressHtml, resultsHtml } from '../shared/dashboards.js';
@@ -111,9 +111,15 @@ function navItemHtml(route: string, label: string, current: string): string {
 function navEntriesHtml(entries: SidebarEntry[], titles: Record<string, string>, current: string): string[] {
   return entries.map((entry) => {
     if (entry.type === 'page') return navItemHtml(docRoute(entry.path), titles[entry.path], current);
-    const items = navEntriesHtml(entry.entries, titles, current);
-    const open = items.some((html) => html.includes('aria-current')) ? ' open' : '';
-    return `<li><details${open}><summary>${escapeHtml(entry.label)}</summary><ul>${items.join('')}</ul></details></li>`;
+    const readme = readmeOf(entry);
+    const rest = readme === null ? entry.entries : entry.entries.slice(1);
+    const items = navEntriesHtml(rest, titles, current);
+    const route = readme === null ? null : docRoute(readme);
+    const here = route !== null && route === current;
+    const open = here || items.some((html) => html.includes('aria-current')) ? ' open' : '';
+    const mark = here ? ' aria-current="page"' : '';
+    const label = route === null ? escapeHtml(entry.label) : `<a href="${routeUrl(route)}"${mark}>${escapeHtml(entry.label)}</a>`;
+    return `<li><details${open}><summary>${label}</summary><ul>${items.join('')}</ul></details></li>`;
   });
 }
 

@@ -13,6 +13,22 @@
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { LinkRules } from '../core/links.js';
+import type { SidebarEntry } from '../core/sidebar.js';
+
+/**
+ * What a project's `prepareDocs` hook receives, once every doc is read and before anything is
+ * rendered. The hook may rewrite a doc's `body` in place, for example to render a board from a
+ * project's own format; `inline` renders one line of Markdown to HTML with the site's links, and
+ * `createSlugger` gives heading anchors as the site makes them.
+ */
+export type PrepareDocsInput = {
+  docs: { path: string; title: string; body: string; date: string }[];
+  sidebar: SidebarEntry[];
+  files: Set<string>;
+  titles: Record<string, string>;
+  inline: (text: string, fromDoc: string) => string;
+  createSlugger: () => (text: string) => string;
+};
 
 export const DEFAULT_CONFIG = 'site.config.mjs';
 
@@ -55,6 +71,7 @@ export type SiteConfigFile = {
   results?: { file: string; columns?: string[]; referenceGroups?: string[]; tableOnlyRows?: string[]; max?: number };
   evidence?: string;
   runner?: { packages: string[]; pyodide?: string };
+  prepareDocs?: (input: PrepareDocsInput) => void;
 };
 
 /** The config with every default filled in and every path absolute. */
@@ -74,6 +91,7 @@ export type SiteConfig = {
   results: ResultsConfig | null;
   evidence: string | null;
   runner: RunnerConfig | null;
+  prepareDocs: ((input: PrepareDocsInput) => void) | null;
 };
 
 /** A dashboard page the site has, with the part of the config it reads. */
@@ -115,6 +133,7 @@ function normalize(raw: SiteConfigFile, configPath: string): SiteConfig {
     evidence: raw.evidence === undefined ? null : resolve(root, raw.evidence),
     // Runs runnable spec cases in the browser (shared/runner-ui.ts). Null for none.
     runner: raw.runner === undefined ? null : { packages: raw.runner.packages, pyodide: raw.runner.pyodide ?? DEFAULT_PYODIDE },
+    prepareDocs: raw.prepareDocs ?? null,
   };
 }
 

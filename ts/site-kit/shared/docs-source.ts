@@ -11,7 +11,9 @@ import { withEvidence } from '../core/evidence.js';
 import { parseGlossary } from '../core/glossary.js';
 import { backlinksFrom, docTitle } from '../core/links.js';
 import { sidebarFrom } from '../core/sidebar.js';
+import { createSlugger } from '../core/slug.js';
 import { termsByDoc } from './glossary-uses.js';
+import { inlineHtml } from './inline.js';
 import type { EvidenceFile } from '../core/evidence.js';
 import type { GlossaryEntry } from '../core/glossary.js';
 import type { SidebarEntry } from '../core/sidebar.js';
@@ -81,6 +83,10 @@ export function readDocs(config: SiteConfig, dates?: Map<string, string>): DocsS
   const readmeDocs = docs.filter((doc) => doc.path === 'README.md' || doc.path.endsWith('/README.md'));
   const readmes = Object.fromEntries(readmeDocs.map((doc) => [doc.path, doc.body]));
   const sidebar = sidebarFrom(readmes, files, titles, config.links);
+  if (config.prepareDocs !== null) {
+    const inline = (text: string, fromDoc: string) => inlineHtml(text, fromDoc, files, config.links);
+    config.prepareDocs({ docs, sidebar, files, titles, inline, createSlugger });
+  }
   const assets = paths.filter((path) => !path.endsWith('.md'));
   const bodies = Object.fromEntries(docs.map((doc) => [doc.path, doc.body]));
   const backlinks = backlinksFrom(bodies, files, config.links);

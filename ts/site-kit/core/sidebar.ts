@@ -5,6 +5,8 @@
  * "proposals/"), then the ones it does not link, docs sorted, then subfolders sorted. Each
  * subfolder is a nested group that takes its README's title, or the folder's name when it has no
  * README. docs/README.md orders the top level; it is the site's index, not a sidebar entry.
+ * A group with a README holds it as its first page; the renderers show it as the group's own
+ * link (`readmeOf`), so a click on a folder opens its README.
  */
 
 import { NO_RULES, resolveLink } from './links.js';
@@ -67,6 +69,13 @@ function groupOf(folder: string, readmes: Record<string, string>, docs: Set<stri
 /** The sidebar of every doc; `readmes` maps each README's path, such as "past/README.md", to its text. */
 export function sidebarFrom(readmes: Record<string, string>, docs: Set<string>, titles: Record<string, string>, rules: LinkRules = NO_RULES): SidebarEntry[] {
   return entriesOf('', readmes, docs, titles, rules);
+}
+
+/** The README a group opens, or null when its folder has none. */
+export function readmeOf(group: SidebarGroup): string | null {
+  const first = group.entries[0];
+  const readme = `${group.folder}README.md`;
+  return first?.type === 'page' && first.path === readme ? readme : null;
 }
 
 /** Every page in a list of entries, depth first, in sidebar order. */

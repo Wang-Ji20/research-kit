@@ -258,3 +258,7 @@ footer .meta {
 .page > .header .social-icons::after {
   display: none;
 }
+
+/* A group's label links to its folder's README (FOLDER_LINK_SCRIPT in astro-config.ts). */
+.sidebar-content summary .group-label a { color: inherit; text-decoration: none; }
+.sidebar-content summary .group-label a[aria-current='page'] { color: var(--sl-color-text-accent); font-weight: 600; }

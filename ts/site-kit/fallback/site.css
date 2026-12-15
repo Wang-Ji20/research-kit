@@ -78,3 +78,7 @@ main > :not(.kit-prose) { max-width: var(--kit-text-width); margin-inline: auto;
   .sidebar { position: static; max-height: none; background: var(--kit-sidebar); border-bottom: var(--kit-border-heavy); }
   main { padding: 1rem; }
 }
+
+/* A group's label links to its folder's README. */
+.sidebar summary a { color: inherit; text-decoration: none; }
+.sidebar summary a[aria-current='page'] { font-weight: 600; }
